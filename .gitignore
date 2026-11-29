@@ -1,0 +1,33 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Byte-compiled / cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribusi & build
+build/
+dist/
+*.egg-info/
+
+# File sensitif & log
+.env
+.env.*
+*.log
+*.sqlite3
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Pengaturan lokal VS Code & Sistem Operasi
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

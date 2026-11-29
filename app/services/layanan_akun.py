@@ -3,6 +3,7 @@
 Rujukan M1: F01-F04, BR01-BR04, BR15, Tabel 7.3, SK01-SK04, SK09.
 Logout ditangani oleh sesi pada lapisan routing, bukan di sini.
 """
+
 from app.models.pengguna import Pelapor, Teknisi
 
 

@@ -66,7 +66,7 @@ class LayananPengaduan:
     def _ubah_status_dan_beritahu(
         self, pengaduan, status_baru, oleh, pesan, keterangan="", sebelum_simpan=None
     ):
-        
+
         pengaduan.ubah_status(status_baru, oleh, keterangan)
         if sebelum_simpan is not None:
             sebelum_simpan(pengaduan)
@@ -93,7 +93,9 @@ class LayananPengaduan:
         """Admin: semua, terurut prioritas (Tinggi-Sedang-Rendah) lalu tanggal.
         Pelapor: miliknya. Teknisi: yang ditugaskan kepadanya."""
         boleh_dilihat = self._penyaring(pengguna)
-        hasil = [p for p in self._pengaduan_repositori.ambil_semua() if boleh_dilihat(p)]
+        hasil = [
+            p for p in self._pengaduan_repositori.ambil_semua() if boleh_dilihat(p)
+        ]
         if status is not None:
             hasil = [p for p in hasil if p.status == status]
         if pengguna.peran == "Admin":

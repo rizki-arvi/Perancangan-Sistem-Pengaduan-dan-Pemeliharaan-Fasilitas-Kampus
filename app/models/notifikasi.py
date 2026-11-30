@@ -1,49 +1,35 @@
-"""Model Notifikasi."""
-
+"""Model Notifikasi untuk perubahan status pengaduan."""
 from datetime import datetime
 
 
 class Notifikasi:
-    """Satu pesan notifikasi untuk satu pengguna."""
-
-    def __init__(
-        self, penerima, pesan, id_notifikasi=None, waktu=None, sudah_dibaca=False
-    ):
-        if penerima is None:
-            raise ValueError("Notifikasi harus memiliki penerima.")
-        if not pesan or not str(pesan).strip():
+    def __init__(self, penerima, pesan, id_notifikasi=None, waktu=None, sudah_dibaca=False):
+        pesan = (pesan or "").strip()
+        if not pesan:
             raise ValueError("Pesan notifikasi tidak boleh kosong.")
-        self.id_notifikasi = id_notifikasi
+        self._id_notifikasi = id_notifikasi
         self._penerima = penerima
-        self._pesan = str(pesan).strip()
+        self._pesan = pesan
         self._waktu = waktu or datetime.now()
         self._sudah_dibaca = bool(sudah_dibaca)
 
     @property
-    def penerima(self):
-        return self._penerima
+    def id_notifikasi(self):
+        return self._id_notifikasi
 
-    @property
-    def pesan(self):
-        return self._pesan
+    @id_notifikasi.setter
+    def id_notifikasi(self, nilai):
+        if self._id_notifikasi is not None and self._id_notifikasi != nilai:
+            raise ValueError("Id notifikasi tidak boleh diubah.")
+        self._id_notifikasi = nilai
 
-    @property
-    def waktu(self):
-        return self._waktu
-
-    @property
-    def sudah_dibaca(self):
-        return self._sudah_dibaca
+    penerima = property(lambda self: self._penerima)
+    pesan = property(lambda self: self._pesan)
+    waktu = property(lambda self: self._waktu)
+    sudah_dibaca = property(lambda self: self._sudah_dibaca)
 
     def tandai_dibaca(self, oleh):
-        """Hanya penerima yang boleh menandai dibaca (dibandingkan lewat id)."""
-        sama = oleh is self._penerima or (
-            oleh is not None
-            and oleh.id_pengguna is not None
-            and oleh.id_pengguna == self._penerima.id_pengguna
-        )
-        if not sama:
-            raise PermissionError(
-                "Hanya penerima yang dapat menandai notifikasi dibaca."
-            )
+        if oleh is None or oleh.id_pengguna is None \
+                or oleh.id_pengguna != self._penerima.id_pengguna:
+            raise PermissionError("Hanya penerima yang dapat menandai notifikasi dibaca.")
         self._sudah_dibaca = True

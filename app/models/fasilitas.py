@@ -1,48 +1,41 @@
 """Model Fasilitas kampus."""
 
-
-def _wajib_isi(nilai, nama_field):
-    if nilai is None or not str(nilai).strip():
-        raise ValueError(f"{nama_field} tidak boleh kosong.")
-    return str(nilai).strip()
-
-
 class Fasilitas:
-    """Fasilitas kampus yang dapat dilaporkan kerusakannya (BR14, BR17)."""
-
     def __init__(self, nama, lokasi, kondisi, id_fasilitas=None, aktif=True):
-        self.id_fasilitas = id_fasilitas
-        self._nama = _wajib_isi(nama, "Nama fasilitas")
-        self._lokasi = _wajib_isi(lokasi, "Lokasi fasilitas")
-        self._kondisi = _wajib_isi(kondisi, "Kondisi fasilitas")
+        self._id_fasilitas = id_fasilitas
+        self._nama = self._wajib(nama, "Nama")
+        self._lokasi = self._wajib(lokasi, "Lokasi")
+        self._kondisi = self._wajib(kondisi, "Kondisi")
         self._aktif = bool(aktif)
 
-    @property
-    def nama(self):
-        return self._nama
+    @staticmethod
+    def _wajib(nilai, label):
+        nilai = (nilai or "").strip()
+        if not nilai:
+            raise ValueError(f"{label} fasilitas tidak boleh kosong.")
+        return nilai
 
     @property
-    def lokasi(self):
-        return self._lokasi
+    def id_fasilitas(self):
+        return self._id_fasilitas
 
-    @property
-    def kondisi(self):
-        return self._kondisi
+    @id_fasilitas.setter
+    def id_fasilitas(self, nilai):
+        if self._id_fasilitas is not None and self._id_fasilitas != nilai:
+            raise ValueError("Id fasilitas tidak boleh diubah.")
+        self._id_fasilitas = nilai
 
-    @property
-    def aktif(self):
-        return self._aktif
+    nama = property(lambda self: self._nama)
+    lokasi = property(lambda self: self._lokasi)
+    kondisi = property(lambda self: self._kondisi)
+    aktif = property(lambda self: self._aktif)
 
     def ubah_data(self, nama, lokasi, kondisi):
-        # Validasi semua dulu agar tidak ada data yang berubah setengah.
-        nama = _wajib_isi(nama, "Nama fasilitas")
-        lokasi = _wajib_isi(lokasi, "Lokasi fasilitas")
-        kondisi = _wajib_isi(kondisi, "Kondisi fasilitas")
-        self._nama, self._lokasi, self._kondisi = nama, lokasi, kondisi
+        n = self._wajib(nama, "Nama")
+        l = self._wajib(lokasi, "Lokasi")
+        k = self._wajib(kondisi, "Kondisi")
+        self._nama, self._lokasi, self._kondisi = n, l, k
 
     def nonaktifkan(self):
-        """Fasilitas tidak dihapus agar riwayat pengaduan tetap terjaga (BR14)."""
+        """Fasilitas tidak dihapus agar pengaduan lama tetap utuh (BR14)."""
         self._aktif = False
-
-    def __repr__(self):
-        return f"<Fasilitas {self._nama}>"

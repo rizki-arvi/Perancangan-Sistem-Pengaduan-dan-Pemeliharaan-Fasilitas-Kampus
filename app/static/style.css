@@ -1,0 +1,11 @@
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f4f6f9;color:#222}
+header{background:#1f4e79;color:#fff;padding:.7rem 1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none}header .merek{font-weight:bold;margin-right:auto}
+main{max-width:960px;margin:1.2rem auto;padding:0 1rem}
+.kartu{background:#fff;border-radius:6px;padding:1rem 1.2rem;margin-bottom:1rem;box-shadow:0 1px 3px #0002}
+table{width:100%;border-collapse:collapse}th,td{padding:.5rem;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+label{display:block;margin:.6rem 0 .2rem;font-weight:bold}input,select,textarea{width:100%;padding:.5rem;border:1px solid #bbb;border-radius:4px}
+button,.tombol{background:#1f4e79;color:#fff;border:0;padding:.5rem 1rem;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;margin-top:.6rem}
+button.bahaya{background:#b03a2e}.flash{padding:.6rem 1rem;border-radius:4px;margin-bottom:.6rem}
+.flash.sukses{background:#d4edda}.flash.galat{background:#f8d7da}.lencana{padding:.1rem .5rem;border-radius:10px;background:#e1e8f0;font-size:.85rem}
+.kecil{color:#666;font-size:.85rem}form.baris{display:inline}

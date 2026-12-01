@@ -19,9 +19,6 @@ class LayananPengaduan:
         self._pengguna_repositori = pengguna_repositori
         self._notifikasi_repositori = notifikasi_repositori
 
-    # ------------------------------------------------------------------
-    # Pemeriksaan dan helper privat
-    # ------------------------------------------------------------------
     @staticmethod
     def _wajib_admin(oleh):
         if oleh is None or oleh.peran != "Admin":
@@ -74,9 +71,6 @@ class LayananPengaduan:
         self._beritahu_pelapor(pengaduan, pesan)
         return pengaduan
 
-    # ------------------------------------------------------------------
-    # Pengajuan dan daftar (F06, F07, F12)
-    # ------------------------------------------------------------------
     def buat_pengaduan(self, pelapor, id_fasilitas, nama_kategori, deskripsi):
         if pelapor is None or pelapor.peran != "Pelapor":
             raise PermissionError("Hanya Pelapor yang dapat mengajukan pengaduan.")
@@ -110,9 +104,6 @@ class LayananPengaduan:
             raise PermissionError("Anda tidak berhak mengakses pengaduan ini.")
         return pengaduan
 
-    # ------------------------------------------------------------------
-    # Tindakan Admin (F07, F09)
-    # ------------------------------------------------------------------
     def verifikasi(self, admin, id_pengaduan):
         self._wajib_admin(admin)
         pengaduan = self._ambil_atau_galat(id_pengaduan)
@@ -159,9 +150,6 @@ class LayananPengaduan:
             sebelum_simpan=pasang_tugas,
         )
 
-    # ------------------------------------------------------------------
-    # Tindakan Teknisi (F10, F11)
-    # ------------------------------------------------------------------
     def mulai_perbaikan(self, teknisi, id_pengaduan):
         pengaduan = self._ambil_atau_galat(id_pengaduan)
         self._wajib_teknisi_penanggung(teknisi, pengaduan)
@@ -199,9 +187,6 @@ class LayananPengaduan:
             f"Perbaikan selesai. Catatan: {catatan}",
         )
 
-    # ------------------------------------------------------------------
-    # Notifikasi (F13)
-    # ------------------------------------------------------------------
     def daftar_notifikasi(self, pengguna):
         """Notifikasi milik pengguna, terbaru lebih dulu."""
         if pengguna is None:

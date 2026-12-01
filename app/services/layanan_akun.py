@@ -32,7 +32,6 @@ class LayananAkun:
             raise ValueError("Akun Teknisi tidak ditemukan.")
         return pengguna
 
-    # ----- F01: registrasi Pelapor -----
     def registrasi_pelapor(self, nama, email, password):
         """Membuat Pelapor yang langsung aktif tanpa verifikasi email (BR02, BR03)."""
         email = self._normalisasi_email(email)
@@ -40,7 +39,6 @@ class LayananAkun:
         self._pastikan_email_belum_terpakai(email)
         return self._pengguna_repositori.simpan(pelapor)
 
-    # ----- F02: login -----
     def login(self, email, password):
         """Pesan galat sama untuk email salah dan kata sandi salah (SK04)."""
         galat = ValueError("Email atau kata sandi salah.")
@@ -53,7 +51,6 @@ class LayananAkun:
             raise ValueError("Akun Anda dinonaktifkan. Hubungi Admin.")
         return pengguna
 
-    # ----- F04: pengelolaan akun Teknisi (hanya Admin) -----
     def buat_akun_teknisi(self, oleh, nama, email, password):
         self._wajib_admin(oleh)
         email = self._normalisasi_email(email)

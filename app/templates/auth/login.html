@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Pengaduan Kampus{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 450px; margin: 40px auto;">
+
+    <h2>Login Pengguna</h2>
+
+    <p>Silakan masuk menggunakan akun yang sudah terdaftar.</p>
+
+    <form method="POST">
+
+        <label>Email</label>
+        <input
+            type="email"
+            name="email"
+            placeholder="Masukkan email"
+            required
+        >
+
+        <label>Password</label>
+        <input
+            type="password"
+            name="password"
+            placeholder="Masukkan password"
+            required
+        >
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p style="margin-top: 20px;">
+        Belum punya akun?
+        <a href="{{ url_for('auth.register') }}">Daftar di sini</a>
+    </p>
+
+</div>
+
+{% endblock %}

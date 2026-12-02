@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Pengaduan Kampus{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 450px; margin: 40px auto;">
+    <h2>Registrasi Pelapor</h2>
+    <p>Silakan isi data berikut untuk membuat akun.</p>
+
+    <form method="POST">
+        <label>Nama Lengkap</label>
+        <input type="text" name="nama"
+               placeholder="Masukkan nama lengkap" required>
+
+        <label>Email</label>
+        <input type="email" name="email"
+               placeholder="Masukkan email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Buat password" required>
+
+        <button type="submit">Daftar</button>
+    </form>
+
+    <p style="margin-top: 20px;">
+        Sudah punya akun?
+        <a href="{{ url_for('auth.login') }}">Login di sini</a>
+    </p>
+</div>
+{% endblock %}

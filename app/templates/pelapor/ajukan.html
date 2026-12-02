@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Ajukan Pengaduan{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Ajukan Pengaduan Fasilitas</h2>
+    <p>Isi formulir berikut untuk melaporkan kerusakan fasilitas kampus.</p>
+
+    <form method="POST">
+        <label>Fasilitas</label>
+        <select name="fasilitas" required>
+            <option value="">-- Pilih Fasilitas --</option>
+            {% for f in fasilitas %}
+                <option value="{{ f.id_fasilitas }}">
+                    {{ f.nama }} - {{ f.lokasi }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Kategori Kerusakan</label>
+        <select name="kategori" required>
+            <option value="">-- Pilih Kategori --</option>
+            {% for k in kategori %}
+                <option value="{{ k.nama }}">{{ k.nama }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Deskripsi Kerusakan</label>
+        <textarea name="deskripsi"
+                  placeholder="Jelaskan kerusakan yang terjadi..."
+                  required></textarea>
+
+        <button type="submit">Kirim Pengaduan</button>
+    </form>
+</div>
+{% endblock %}

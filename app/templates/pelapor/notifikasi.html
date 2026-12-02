@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Notifikasi{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Notifikasi Saya</h2>
+
+    {% if daftar %}
+        {% for n in daftar %}
+            <div class="card">
+                <p>{{ n.pesan }}</p>
+                <p>
+                    <small>{{ n.waktu.strftime('%d-%m-%Y %H:%M') }}</small>
+                </p>
+
+                {% if n.sudah_dibaca %}
+                    <span>Sudah dibaca</span>
+                {% else %}
+                    <span>Belum dibaca</span>
+
+                    <form method="POST"
+                          action="{{ url_for('pelapor.baca', id_notifikasi=n.id_notifikasi) }}">
+                        <button type="submit">Tandai Sudah Dibaca</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Belum ada notifikasi.</p>
+    {% endif %}
+</div>
+{% endblock %}

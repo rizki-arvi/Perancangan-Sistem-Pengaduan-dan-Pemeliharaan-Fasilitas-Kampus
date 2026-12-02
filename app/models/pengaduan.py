@@ -19,13 +19,22 @@ class StatusPengaduan(Enum):
         return status_baru in _PERPINDAHAN[self]
 
 
-# Peta perpindahan berupa dict (bukan if-else panjang). Ditolak dan Selesai
-# adalah status akhir sehingga tidak punya tujuan.
+# Peta perpindahan berupa dict (bukan if-else panjang).
+# Ditolak dan Selesai adalah status akhir sehingga tidak punya tujuan.
 _PERPINDAHAN = {
-    StatusPengaduan.DIAJUKAN: {StatusPengaduan.DIVERIFIKASI, StatusPengaduan.DITOLAK},
-    StatusPengaduan.DIVERIFIKASI: {StatusPengaduan.DITUGASKAN},
-    StatusPengaduan.DITUGASKAN: {StatusPengaduan.DALAM_PERBAIKAN},
-    StatusPengaduan.DALAM_PERBAIKAN: {StatusPengaduan.SELESAI},
+    StatusPengaduan.DIAJUKAN: {
+        StatusPengaduan.DIVERIFIKASI,
+        StatusPengaduan.DITOLAK,
+    },
+    StatusPengaduan.DIVERIFIKASI: {
+        StatusPengaduan.DITUGASKAN,
+    },
+    StatusPengaduan.DITUGASKAN: {
+        StatusPengaduan.DALAM_PERBAIKAN,
+    },
+    StatusPengaduan.DALAM_PERBAIKAN: {
+        StatusPengaduan.SELESAI,
+    },
     StatusPengaduan.DITOLAK: set(),
     StatusPengaduan.SELESAI: set(),
 }
@@ -110,12 +119,18 @@ class Pengaduan:
         """
         if fasilitas is None or not fasilitas.aktif:
             raise ValueError("Fasilitas tidak ditemukan atau sudah nonaktif.")
+
         pengaduan = cls(pelapor, fasilitas, kategori, deskripsi)
+
         pengaduan._riwayat.append(
             RiwayatStatus(
-                None, StatusPengaduan.DIAJUKAN, pelapor, "Pengaduan diajukan."
+                None,
+                StatusPengaduan.DIAJUKAN,
+                pelapor,
+                "Pengaduan diajukan.",
             )
         )
+
         return pengaduan
 
     # ---- properti baca-saja ----
@@ -173,12 +188,15 @@ class Pengaduan:
         """
         if not isinstance(status_baru, StatusPengaduan):
             raise ValueError("Status baru tidak valid.")
+
         if not self._status.dapat_menjadi(status_baru):
             raise ValueError(
                 f"Perubahan status dari {self._status.value} ke "
-                f"{status_baru.value} tidak sesuai alur."
+                f"{status_baru.value} tidak valid dan tidak sesuai alur."
             )
+
         keterangan = (keterangan or "").strip()
+
         if status_baru is StatusPengaduan.DITOLAK:
             if not keterangan:
                 raise ValueError("Alasan penolakan wajib diisi.")
@@ -186,14 +204,19 @@ class Pengaduan:
 
         status_lama = self._status
         self._status = status_baru
-        self._riwayat.append(RiwayatStatus(status_lama, status_baru, oleh, keterangan))
+
+        self._riwayat.append(
+            RiwayatStatus(status_lama, status_baru, oleh, keterangan)
+        )
 
     def pasang_tugas(self, tugas):
         """Hubungkan TugasPemeliharaan; satu pengaduan hanya boleh satu tugas."""
         if self._tugas is not None:
             raise ValueError("Pengaduan ini sudah memiliki tugas pemeliharaan.")
+
         if tugas.pengaduan is not self:
             raise ValueError("Tugas tersebut milik pengaduan lain.")
+
         self._tugas = tugas
 
     def __repr__(self):

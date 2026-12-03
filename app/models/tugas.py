@@ -1,9 +1,10 @@
 from datetime import datetime
 
-from pengguna import Teknisi
+from app.models.pengguna import Teknisi
 
 STATUS_DALAM_PERBAIKAN = "Dalam Perbaikan"
 STATUS_SELESAI = "Selesai"
+
 
 class TugasPemeliharaan:
     def __init__(self, pengaduan, teknisi):

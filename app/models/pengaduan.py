@@ -1,11 +1,14 @@
 from datetime import datetime
-from kategori import KategoriPengaduan
+from app.models.kategori import KategoriPengaduan
+
 
 class DataTidakValidError(ValueError):
     pass
 
+
 class StatusTidakValidError(ValueError):
     pass
+
 
 DIAJUKAN = "Diajukan"
 DIVERIFIKASI = "Diverifikasi"
@@ -23,8 +26,16 @@ ALUR_STATUS = {
     SELESAI: [],
 }
 
+
 class Pengaduan:
-    def __init__(self, id_pengaduan: str, pelapor, fasilitas, deskripsi: str, kategori: KategoriPengaduan):
+    def __init__(
+        self,
+        id_pengaduan: str,
+        pelapor,
+        fasilitas,
+        deskripsi: str,
+        kategori: KategoriPengaduan,
+    ):
         if not id_pengaduan or not str(id_pengaduan).strip():
             raise DataTidakValidError("ID pengaduan tidak boleh kosong.")
         if pelapor is None:
@@ -35,7 +46,7 @@ class Pengaduan:
             raise DataTidakValidError("Deskripsi tidak boleh kosong.")
         if not isinstance(kategori, KategoriPengaduan):
             raise DataTidakValidError("Kategori pengaduan tidak valid.")
-            
+
         self.id_pengaduan = id_pengaduan
         self.pelapor = pelapor
         self.fasilitas = fasilitas
@@ -58,13 +69,13 @@ class Pengaduan:
     def ubah_status(self, status_baru: str, keterangan: str = "") -> None:
         if status_baru not in ALUR_STATUS:
             raise StatusTidakValidError(f"Status {status_baru} tidak dikenal.")
-            
+
         diizinkan = ALUR_STATUS[self.__status]
         if status_baru not in diizinkan:
             raise StatusTidakValidError(
                 f"Perubahan status dari {self.__status} ke {status_baru} tidak valid."
             )
-            
+
         self.__status = status_baru
         self.__riwayat.append((datetime.now(), status_baru, keterangan))
 

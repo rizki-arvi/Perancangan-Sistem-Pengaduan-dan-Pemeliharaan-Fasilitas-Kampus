@@ -1,10 +1,4 @@
-"""LayananAkun: registrasi Pelapor, login, dan pengelolaan akun Teknisi.
-
-Rujukan M1: F01-F04, BR01-BR04, BR15, Tabel 7.3, SK01-SK04, SK09.
-Logout ditangani oleh sesi pada lapisan routing, bukan di sini.
-"""
 from app.models.pengguna import Pelapor, Teknisi
-
 
 class LayananAkun:
     def __init__(self, pengguna_repositori):
@@ -61,12 +55,6 @@ class LayananAkun:
         return self._pengguna_repositori.simpan(teknisi)
 
     def ubah_akun_teknisi(self, oleh, id_teknisi, nama, email):
-        """Mengubah nama dan email Teknisi.
-
-        Pengguna tidak punya method ubah nama/email, jadi objek baru dibuat
-        lewat konstruktor (yang memvalidasi data) dengan id, status aktif,
-        dan hash kata sandi yang sama, lalu disimpan sebagai UPDATE.
-        """
         self._wajib_admin(oleh)
         lama = self._ambil_teknisi(id_teknisi)
         email = self._normalisasi_email(email)
@@ -81,7 +69,6 @@ class LayananAkun:
         return self._pengguna_repositori.simpan(baru)
 
     def nonaktifkan_akun(self, oleh, id_pengguna):
-        """Menonaktifkan akun Teknisi (F04); akun yang nonaktif tidak dapat login (BR15)."""
         self._wajib_admin(oleh)
         try:
             teknisi = self._ambil_teknisi(id_pengguna)

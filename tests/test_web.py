@@ -1,22 +1,9 @@
-"""Uji lapisan web (routes) memakai Flask test client dan database sementara.
-
-Jalankan dari folder utama proyek:
-    python -m unittest tests.test_web -v
-
-Satu method menguji satu skenario, dan setiap method memakai aplikasi serta
-database baru (setUp/tearDown) sehingga tes tidak saling bergantung.
-
-Bagian yang bergantung pada kode routes ditaruh di satu tempat (konstanta dan
-buat_aplikasi di bawah). Bila nama rute, nama field form, atau cara membuat
-aplikasi di repo berbeda, cukup ubah bagian itu.
-"""
 import os
 import tempfile
 import unittest
 
 from app import create_app
 
-# --- Sesuaikan dengan routes dan seed di repo -------------------------------
 RUTE_LOGIN = "/login"
 RUTE_REGISTRASI = "/register"
 RUTE_LOGOUT = "/logout"
@@ -28,17 +15,14 @@ FIELD_EMAIL = "email"
 FIELD_PASSWORD = "password"
 FIELD_NAMA = "nama"
 
-# Akun Admin dari langkah seed di create_app() (isi sesuai seed)
 ADMIN_EMAIL = "admin@demo.test"
 ADMIN_PASSWORD = "admin123"
-# -----------------------------------------------------------------------------
 
 PELAPOR_EMAIL = "sari@demo.test"
 PELAPOR_PASSWORD = "pelapor123"
 
 
 def buat_aplikasi(path_database):
-    """Membuat aplikasi uji dengan database sementara."""
     return create_app(
         {"TESTING": True, "SECRET_KEY": "kunci-uji", "DATABASE": path_database}
     )
@@ -57,7 +41,6 @@ class DasarTesWeb(unittest.TestCase):
         except OSError:
             pass
 
-    # ----- pembantu -----
     def registrasi_pelapor(self, email=PELAPOR_EMAIL, password=PELAPOR_PASSWORD):
         return self.klien.post(
             RUTE_REGISTRASI,

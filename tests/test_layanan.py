@@ -1,11 +1,3 @@
-"""Unit test lapisan layanan memakai repositori in-memory (tanpa SQLite).
-
-Jalankan dari folder utama proyek:
-    python -m unittest tests.test_layanan -v
-
-Hasil yang diharapkan mengikuti kolom "Hasil yang Diharapkan" pada
-M1 Bab 8.4 (SK01-SK19).
-"""
 import unittest
 
 from app.models.pengguna import Admin
@@ -18,7 +10,6 @@ from tests.fake_repositori import PenggunaRepositoriMemori, RepositoriMemori
 
 
 class DasarTesLayanan(unittest.TestCase):
-    """Menyiapkan repositori memori, tiga layanan, dan data awal."""
 
     def setUp(self):
         self.repo_pengguna = PenggunaRepositoriMemori()
@@ -52,7 +43,6 @@ class DasarTesLayanan(unittest.TestCase):
             self.admin, "AC Ruang 101", "Gedung A", "Baik"
         )
 
-    # ----- pembantu -----
     def ajukan(self, kategori="Listrik", deskripsi="AC tidak dingin"):
         return self.pengaduan_svc.buat_pengaduan(
             self.pelapor, self.fasilitas.id_fasilitas, kategori, deskripsi
@@ -230,7 +220,6 @@ class TesLayananPengaduan(DasarTesLayanan):
         )
 
     def test_br16_teknisi_nonaktif_tidak_bisa_ditugaskan(self):
-        """BR16: teknisi nonaktif ditolak; status, tugas, dan notifikasi tidak berubah."""
         pengaduan = self.sampai_diverifikasi()
         self.akun.nonaktifkan_akun(self.admin, self.teknisi.id_pengguna)
         jumlah_notif = len(self.pesan_notifikasi(self.pelapor))
@@ -246,7 +235,6 @@ class TesLayananPengaduan(DasarTesLayanan):
         self.assertEqual(len(self.pesan_notifikasi(self.pelapor)), jumlah_notif)
 
     def test_br16_teknisi_aktif_lain_tetap_bisa_ditugaskan(self):
-        """Setelah satu teknisi dinonaktifkan, teknisi aktif lain tetap dapat dipilih."""
         pengaduan = self.sampai_diverifikasi()
         self.akun.nonaktifkan_akun(self.admin, self.teknisi.id_pengguna)
         ditugaskan = self.pengaduan_svc.tugaskan(
@@ -386,7 +374,6 @@ class TesLayananPengaduan(DasarTesLayanan):
 
 
 class TesGantiRepositori(DasarTesLayanan):
-    """Bukti DIP: layanan berjalan penuh dengan repositori pengganti SQLite."""
 
     def test_repositori_memori_memenuhi_kontrak_repositori(self):
         for repo in (

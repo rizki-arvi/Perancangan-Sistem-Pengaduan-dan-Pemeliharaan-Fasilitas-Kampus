@@ -1,127 +1,128 @@
+"""Model pengguna: Pengguna (abstrak), Pelapor, Admin, Teknisi.
+
+Lapisan model tidak boleh mengimpor flask maupun sqlite3.
+"""
+
+import hashlib
+import hmac
+import os
+import re
 from abc import ABC, abstractmethod
 
-def _validasi_teks(nilai, nama_field):
-    if not isinstance(nilai, str) or not nilai.strip():
-        raise ValueError(f"{nama_field} tidak boleh kosong.")
-    return nilai.strip()
+_POLA_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_ITERASI = 100_000
+
 
 class Pengguna(ABC):
-    def __init__(self, id_pengguna, nama, peran):
-        self._id_pengguna = _validasi_teks(id_pengguna, "ID pengguna")
-        self._nama = _validasi_teks(nama, "Nama")
-        self._peran = _validasi_teks(peran, "Peran")
+    """Kelas dasar semua pengguna: identitas akun, kata sandi, dan status aktif."""
+
+    def __init__(
+        self,
+        nama,
+        email,
+        password=None,
+        id_pengguna=None,
+        aktif=True,
+        password_hash=None,
+    ):
+        if not nama or not str(nama).strip():
+            raise ValueError("Nama tidak boleh kosong.")
+        email = (email or "").strip().lower()
+        if not _POLA_EMAIL.match(email):
+            raise ValueError("Format email tidak valid.")
+
+        self.id_pengguna = id_pengguna
+        self.nama = str(nama).strip()
+        self.email = email
+        self._aktif = bool(aktif)
+        self._password_hash = None
+
+        if password is not None:
+            self.atur_password(password)
+        elif password_hash:
+            self._password_hash = password_hash  # Dipakai saat memuat data dari database (hash sudah ada).
+        else:
+            raise ValueError("Kata sandi tidak boleh kosong.")
 
     @property
-    def id_pengguna(self):
-        return self._id_pengguna
-
-    @property
-    def nama(self):
-        return self._nama
-
-    @nama.setter
-    def nama(self, nilai):
-        self._nama = _validasi_teks(nilai, "Nama")
-
-    @property
-    def peran(self):
-        return self._peran
-
-    # --- perilaku ---
     @abstractmethod
-    def menu_tersedia(self):
-        pass
+    def peran(self):
+        """Nama peran: 'Pelapor', 'Admin', atau 'Teknisi'."""
 
-    def __str__(self):
-        return f"{self._nama} ({self._peran}, ID: {self._id_pengguna})"
+    @abstractmethod
+    def daftar_menu(self):
+        """Daftar menu yang boleh diakses sesuai peran."""
+
+    def atur_password(self, password):
+        """Simpan hash PBKDF2-HMAC-SHA256 dengan salt acak, format 'salt$hash'."""
+        if not password or not str(password).strip():
+            raise ValueError("Kata sandi tidak boleh kosong.")
+        salt = os.urandom(16).hex()
+        self._password_hash = f"{salt}${self._hitung_hash(password, salt)}"
+
+    def cek_password(self, password):
+        if not password or not self._password_hash:
+            return False
+        salt, hash_tersimpan = self._password_hash.split("$", 1)
+        return hmac.compare_digest(self._hitung_hash(password, salt), hash_tersimpan)
+
+    @staticmethod
+    def _hitung_hash(password, salt):
+        return hashlib.pbkdf2_hmac(
+            "sha256", str(password).encode("utf-8"), bytes.fromhex(salt), _ITERASI
+        ).hex()
+
+    def aktifkan(self):
+        self._aktif = True
+
+    def nonaktifkan(self):
+        self._aktif = False
+
+    @property
+    def aktif(self):
+        return self._aktif
+
+    @property
+    def password_hash(self):
+        return self._password_hash
+
+    def __repr__(self):
+        return f"<{self.peran} {self.email}>"
 
 
 class Pelapor(Pengguna):
-    JENIS_VALID = ("Mahasiswa", "Dosen", "Staf")
-
-    def __init__(self, id_pengguna, nama, jenis_pelapor):
-        super().__init__(id_pengguna, nama, "Pelapor")
-        self._jenis_pelapor = self._validasi_jenis(jenis_pelapor)
-
-    @classmethod
-    def _validasi_jenis(cls, jenis):
-        if isinstance(jenis, str):
-            for valid in cls.JENIS_VALID:
-                if jenis.strip().lower() == valid.lower():
-                    return valid
-        raise ValueError(
-            f"Jenis pelapor '{jenis}' tidak valid. "
-            f"Pilihan: {', '.join(cls.JENIS_VALID)}."
-        )
+    """Pengguna yang mengajukan pengaduan dan memantau statusnya."""
 
     @property
-    def jenis_pelapor(self):
-        return self._jenis_pelapor
+    def peran(self):
+        return "Pelapor"
 
-    def menu_tersedia(self):
-        return [
-            "Ajukan Pengaduan",
-            "Lihat Status dan Riwayat Pengaduan",
-            "Keluar",
-        ]
-
-    def ajukan_pengaduan(self, layanan, fasilitas, kategori, deskripsi):
-        return layanan.buat_pengaduan(self, fasilitas, kategori, deskripsi)
-
-    def lihat_status(self, daftar_pengaduan):
-        return [p.ringkasan() for p in daftar_pengaduan if p.pelapor is self]
-
-    def __str__(self):
-        return f"{self._nama} (Pelapor - {self._jenis_pelapor}, ID: {self._id_pengguna})"
+    def daftar_menu(self):
+        return ["Ajukan Pengaduan", "Pengaduan Saya", "Notifikasi"]
 
 
 class Admin(Pengguna):
-    def __init__(self, id_pengguna, nama):
-        super().__init__(id_pengguna, nama, "Admin")
+    """Pengguna yang mengelola fasilitas, akun Teknisi, dan memverifikasi pengaduan."""
 
-    def menu_tersedia(self):
+    @property
+    def peran(self):
+        return "Admin"
+
+    def daftar_menu(self):
         return [
-            "Kelola Data Pengguna dan Fasilitas",
-            "Verifikasi Pengaduan",
-            "Tolak Pengaduan",
-            "Tugaskan Teknisi",
-            "Keluar",
+            "Data Fasilitas",
+            "Akun Teknisi",
+            "Daftar Pengaduan",
+            "Riwayat Pemeliharaan",
         ]
-
-    def verifikasi(self, layanan, id_pengaduan, diterima=True, alasan=""):
-        if not diterima:
-            alasan = _validasi_teks(alasan, "Alasan penolakan")
-        return layanan.verifikasi(id_pengaduan, diterima, alasan)
-
-    def tugaskan_teknisi(self, layanan, id_pengaduan, teknisi):
-        if not isinstance(teknisi, Teknisi):
-            raise ValueError("Penugasan hanya dapat diberikan kepada Teknisi.")
-        return layanan.tugaskan(id_pengaduan, teknisi)
 
 
 class Teknisi(Pengguna):
-    def __init__(self, id_pengguna, nama, keahlian):
-        super().__init__(id_pengguna, nama, "Teknisi")
-        self._keahlian = _validasi_teks(keahlian, "Keahlian")
+    """Pengguna yang menangani tugas pemeliharaan."""
 
     @property
-    def keahlian(self):
-        return self._keahlian
+    def peran(self):
+        return "Teknisi"
 
-    def menu_tersedia(self):
-        return [
-            "Perbarui Progres Perbaikan",
-            "Selesaikan Perbaikan",
-            "Keluar",
-        ]
-
-    def perbarui_progres(self, layanan, id_pengaduan, catatan):
-        catatan = _validasi_teks(catatan, "Catatan progres")
-        return layanan.perbarui_progres(id_pengaduan, catatan)
-
-    def selesaikan_tugas(self, layanan, id_pengaduan, catatan):
-        catatan = _validasi_teks(catatan, "Catatan penyelesaian")
-        return layanan.selesaikan(id_pengaduan, catatan)
-
-    def __str__(self):
-        return f"{self._nama} (Teknisi - {self._keahlian}, ID: {self._id_pengguna})"
+    def daftar_menu(self):
+        return ["Tugas Saya"]

@@ -1,7 +1,7 @@
 """Model untuk pengaduan fasilitas publik."""
 
 from datetime import datetime
-from enums import Enum
+from enum import Enum
 
 from app.models.kategori import KategoriPengaduan
 

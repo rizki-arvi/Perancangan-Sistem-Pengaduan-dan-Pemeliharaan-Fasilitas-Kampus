@@ -3,7 +3,7 @@
 Menambah kategori baru (OCP): cukup menambah objek ke DAFTAR_KATEGORI;
 Pengaduan dan layanan tidak perlu diubah."""
 
-from enums import Enum
+from enum import Enum
 
 
 class Prioritas(Enum):

@@ -5,7 +5,6 @@ from app.models.tugas import TugasPemeliharaan
 
 _URUTAN_PRIORITAS = {Prioritas.TINGGI: 0, Prioritas.SEDANG: 1, Prioritas.RENDAH: 2}
 
-
 class LayananPengaduan:
     def __init__(
         self,
@@ -19,9 +18,6 @@ class LayananPengaduan:
         self._pengguna_repositori = pengguna_repositori
         self._notifikasi_repositori = notifikasi_repositori
 
-    # ------------------------------------------------------------------
-    # Pemeriksaan dan helper privat
-    # ------------------------------------------------------------------
     @staticmethod
     def _wajib_admin(oleh):
         if oleh is None or oleh.peran != "Admin":
@@ -33,7 +29,6 @@ class LayananPengaduan:
         return tugas is not None and tugas.teknisi.id_pengguna == teknisi.id_pengguna
 
     def _wajib_teknisi_penanggung(self, teknisi, pengaduan):
-        """Memastikan teknisi adalah yang ditugaskan (BR10); mengembalikan tugasnya."""
         if teknisi is None or teknisi.peran != "Teknisi":
             raise PermissionError("Hanya Teknisi yang dapat melakukan tindakan ini.")
         if not self._ditugaskan_kepada(pengaduan, teknisi):
@@ -41,7 +36,6 @@ class LayananPengaduan:
         return pengaduan.tugas
 
     def _penyaring(self, pengguna):
-        """Fungsi penentu pengaduan yang boleh dilihat, dipilih lewat peran (polimorfisme)."""
         if pengguna is None:
             raise PermissionError("Anda harus login terlebih dahulu.")
         penyaring = {
@@ -74,9 +68,6 @@ class LayananPengaduan:
         self._beritahu_pelapor(pengaduan, pesan)
         return pengaduan
 
-    # ------------------------------------------------------------------
-    # Pengajuan dan daftar (F06, F07, F12)
-    # ------------------------------------------------------------------
     def buat_pengaduan(self, pelapor, id_fasilitas, nama_kategori, deskripsi):
         if pelapor is None or pelapor.peran != "Pelapor":
             raise PermissionError("Hanya Pelapor yang dapat mengajukan pengaduan.")
@@ -90,8 +81,6 @@ class LayananPengaduan:
         return pengaduan
 
     def daftar_pengaduan(self, pengguna, status=None):
-        """Admin: semua, terurut prioritas (Tinggi-Sedang-Rendah) lalu tanggal.
-        Pelapor: miliknya. Teknisi: yang ditugaskan kepadanya."""
         boleh_dilihat = self._penyaring(pengguna)
         hasil = [p for p in self._pengaduan_repositori.ambil_semua() if boleh_dilihat(p)]
         if status is not None:
@@ -101,16 +90,12 @@ class LayananPengaduan:
         return hasil
 
     def ambil_pengaduan(self, pengguna, id_pengaduan):
-        """Mengambil satu pengaduan dengan pemeriksaan hak akses (BR10, SK18)."""
         boleh_dilihat = self._penyaring(pengguna)
         pengaduan = self._ambil_atau_galat(id_pengaduan)
         if not boleh_dilihat(pengaduan):
             raise PermissionError("Anda tidak berhak mengakses pengaduan ini.")
         return pengaduan
 
-    # ------------------------------------------------------------------
-    # Tindakan Admin (F07, F09)
-    # ------------------------------------------------------------------
     def verifikasi(self, admin, id_pengaduan):
         self._wajib_admin(admin)
         pengaduan = self._ambil_atau_galat(id_pengaduan)
@@ -157,9 +142,6 @@ class LayananPengaduan:
             sebelum_simpan=pasang_tugas,
         )
 
-    # ------------------------------------------------------------------
-    # Tindakan Teknisi (F10, F11)
-    # ------------------------------------------------------------------
     def mulai_perbaikan(self, teknisi, id_pengaduan):
         pengaduan = self._ambil_atau_galat(id_pengaduan)
         self._wajib_teknisi_penanggung(teknisi, pengaduan)
@@ -172,7 +154,6 @@ class LayananPengaduan:
         )
 
     def tambah_catatan(self, teknisi, id_pengaduan, isi):
-        """Tidak mengubah status dan tidak membuat notifikasi (Bab 7.5)."""
         pengaduan = self._ambil_atau_galat(id_pengaduan)
         tugas = self._wajib_teknisi_penanggung(teknisi, pengaduan)
         tugas.tambah_catatan((isi or "").strip())
@@ -187,8 +168,6 @@ class LayananPengaduan:
                 "Perbaikan hanya dapat diselesaikan saat status Dalam Perbaikan."
             )
         catatan = (catatan or "").strip()
-        # Catatan diperiksa lebih dulu (BR13) agar kegagalan tidak
-        # meninggalkan status yang sudah berubah.
         tugas.selesai(catatan)
         return self._ubah_status_dan_beritahu(
             pengaduan,
@@ -197,11 +176,7 @@ class LayananPengaduan:
             f"Perbaikan selesai. Catatan: {catatan}",
         )
 
-    # ------------------------------------------------------------------
-    # Notifikasi (F13)
-    # ------------------------------------------------------------------
     def daftar_notifikasi(self, pengguna):
-        """Notifikasi milik pengguna, terbaru lebih dulu."""
         if pengguna is None:
             raise PermissionError("Anda harus login terlebih dahulu.")
         milik = [

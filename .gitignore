@@ -1,15 +1,31 @@
-# Cache Python
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
 
 # Virtual environment
 venv/
 .venv/
+env/
 
-# File editor / sistem
+# Basis data lokal
+*.db
+*.sqlite
+*.sqlite3
+
+# Rahasia dan konfigurasi lokal
+.env
+instance/
+
+# Hasil uji dan cache
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Editor dan sistem operasi
 .vscode/
 .idea/
 .DS_Store
-
-# Berkas log 
-*.log
+Thumbs.db

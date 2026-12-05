@@ -1,56 +1,49 @@
-from abc import ABC, abstractmethod
+"""Kategori pengaduan dan prioritas.
 
-class KategoriPengaduan(ABC):
-    def __init__(self, nama: str):
-        self.nama = nama
+Menambah kategori baru (OCP): cukup menambah objek ke DAFTAR_KATEGORI;
+Pengaduan dan layanan tidak perlu diubah."""
 
-    @abstractmethod
-    def tentukan_prioritas(self) -> str:
-        pass
+from enum import Enum
 
-    @abstractmethod
-    def target_waktu_hari(self) -> int:
-        pass
 
-    def __str__(self) -> str:
-        return self.nama
+class Prioritas(Enum):
+    TINGGI = "Tinggi"
+    SEDANG = "Sedang"
+    RENDAH = "Rendah"
 
-class KategoriListrik(KategoriPengaduan):
-    def __init__(self):
-        super().__init__("Listrik")
+    @property
+    def bobot(self):
+        """Urutan pengurutan: Tinggi (0) -> Sedang (1) -> Rendah (2)."""
+        return list(Prioritas).index(self)
 
-    def tentukan_prioritas(self) -> str:
-        return "Tinggi"
 
-    def target_waktu_hari(self) -> int:
-        return 1
+class KategoriPengaduan:
+    def __init__(self, nama, prioritas, target_hari):
+        if not (nama or "").strip():
+            raise ValueError("Nama kategori tidak boleh kosong.")
+        if not isinstance(prioritas, Prioritas):
+            raise ValueError("Prioritas tidak valid.")
+        if not isinstance(target_hari, int) or target_hari <= 0:
+            raise ValueError("Target hari harus bilangan bulat positif.")
+        self._nama = nama.strip()
+        self._prioritas = prioritas
+        self._target_hari = target_hari
 
-class KategoriSanitasi(KategoriPengaduan):
-    def __init__(self):
-        super().__init__("Sanitasi")
+    nama = property(lambda self: self._nama)
+    prioritas = property(lambda self: self._prioritas)
+    target_hari = property(lambda self: self._target_hari)
 
-    def tentukan_prioritas(self) -> str:
-        return "Tinggi"
 
-    def target_waktu_hari(self) -> int:
-        return 2
+DAFTAR_KATEGORI = [
+    KategoriPengaduan("Listrik", Prioritas.TINGGI, 2),
+    KategoriPengaduan("Sanitasi", Prioritas.TINGGI, 2),
+    KategoriPengaduan("Jaringan", Prioritas.SEDANG, 3),
+    KategoriPengaduan("Furnitur", Prioritas.RENDAH, 7),
+]
 
-class KategoriJaringan(KategoriPengaduan):
-    def __init__(self):
-        super().__init__("Jaringan")
 
-    def tentukan_prioritas(self) -> str:
-        return "Sedang"
-
-    def target_waktu_hari(self) -> int:
-        return 3
-
-class KategoriFurnitur(KategoriPengaduan):
-    def __init__(self):
-        super().__init__("Furnitur")
-
-    def tentukan_prioritas(self) -> str:
-        return "Rendah"
-
-    def target_waktu_hari(self) -> int:
-        return 7
+def ambil_kategori(nama):
+    for kategori in DAFTAR_KATEGORI:
+        if kategori.nama.lower() == (nama or "").strip().lower():
+            return kategori
+    raise ValueError(f"Kategori '{nama}' tidak terdaftar.")

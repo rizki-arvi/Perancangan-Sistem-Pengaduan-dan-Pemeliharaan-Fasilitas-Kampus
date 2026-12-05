@@ -1,47 +1,42 @@
-def _validasi_teks(nilai, nama_field):
-    if not isinstance(nilai, str) or not nilai.strip():
-        raise ValueError(f"{nama_field} tidak boleh kosong.")
-    return nilai.strip()
+"""Model Fasilitas kampus"""
+
 
 class Fasilitas:
-    KONDISI_VALID = ("Baik", "Rusak Ringan", "Rusak Berat", "Dalam Perbaikan")
+    def __init__(self, nama, lokasi, kondisi, id_fasilitas=None, aktif=True):
+        self._id_fasilitas = id_fasilitas
+        self._nama = self._wajib(nama, "Nama")
+        self._lokasi = self._wajib(lokasi, "Lokasi")
+        self._kondisi = self._wajib(kondisi, "Kondisi")
+        self.aktif = bool(aktif)
 
-    def __init__(self, id_fasilitas, nama, lokasi, kondisi="Baik"):
-        self._id_fasilitas = _validasi_teks(id_fasilitas, "ID fasilitas")
-        self._nama = _validasi_teks(nama, "Nama fasilitas")
-        self._lokasi = _validasi_teks(lokasi, "Lokasi fasilitas")
-        self._kondisi = self._validasi_kondisi(kondisi)
-
-    @classmethod
-    def _validasi_kondisi(cls, kondisi):
-        if isinstance(kondisi, str):
-            for valid in cls.KONDISI_VALID:
-                if kondisi.strip().lower() == valid.lower():
-                    return valid
-        raise ValueError(
-            f"Kondisi '{kondisi}' tidak valid. "
-            f"Pilihan: {', '.join(cls.KONDISI_VALID)}."
-        )
+    @staticmethod
+    def _wajib(nilai, label):
+        nilai = (nilai or "").strip()
+        if not nilai:
+            raise ValueError(f"{label} fasilitas tidak boleh kosong.")
+        return nilai
 
     @property
     def id_fasilitas(self):
         return self._id_fasilitas
 
-    @property
-    def nama(self):
-        return self._nama
+    @id_fasilitas.setter
+    def id_fasilitas(self, nilai):
+        if self._id_fasilitas is not None and self._id_fasilitas != nilai:
+            raise ValueError("Id fasilitas tidak boleh diubah.")
+        self._id_fasilitas = nilai
 
-    @property
-    def lokasi(self):
-        return self._lokasi
+    nama = property(lambda self: self._nama)
+    lokasi = property(lambda self: self._lokasi)
+    kondisi = property(lambda self: self._kondisi)
+    aktif = property(lambda self: self._aktif)
 
-    @property
-    def kondisi(self):
-        return self._kondisi
+    def ubah_data(self, nama, lokasi, kondisi):
+        n = self._wajib(nama, "Nama")
+        l = self._wajib(lokasi, "Lokasi")
+        k = self._wajib(kondisi, "Kondisi")
+        self._nama, self._lokasi, self._kondisi = n, l, k
 
-    def perbarui_kondisi(self, kondisi_baru):
-        """Memperbarui kondisi fasilitas setelah divalidasi."""
-        self._kondisi = self._validasi_kondisi(kondisi_baru)
-
-    def __str__(self):
-        return f"[{self._id_fasilitas}] {self._nama} - {self._lokasi} (Kondisi: {self._kondisi})"
+    def nonaktifkan(self):
+        """Fasilitas tidak dihapus agar pengaduan lama tetap utuh (BR14)."""
+        self._aktif = False

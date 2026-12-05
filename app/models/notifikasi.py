@@ -1,40 +1,43 @@
 """Kanal notifikasi perubahan status pengaduan."""
-from abc import ABC, abstractmethod
+
 from datetime import datetime
 
 
-class Notifikasi(ABC):
-    @abstractmethod
-    def kirim(self, penerima, pesan):
-        pass
-
-    @staticmethod
-    def _siapkan(penerima, pesan):
-        nama = str(getattr(penerima, "nama", penerima) or "").strip()
-        isi = str(pesan or "").strip()
-        if not nama:
-            raise ValueError("Penerima notifikasi tidak boleh kosong.")
-        if not isi:
+class Notifikasi:
+    def __init__(
+        self, penerima, pesan, id_notifikasi=None, waktu=None, sudah_dibaca=False
+    ):
+        pesan = (pesan or "").strip()
+        if not pesan:
             raise ValueError("Pesan notifikasi tidak boleh kosong.")
-        return nama, isi
-
-
-class NotifikasiKonsol(Notifikasi):
-    def kirim(self, penerima, pesan):
-        nama, isi = self._siapkan(penerima, pesan)
-        print(f"[NOTIFIKASI] Kepada {nama}: {isi}")
-
-
-class NotifikasiLog(Notifikasi):
-    def __init__(self, path_berkas="notifikasi.log"):
-        self._path_berkas = path_berkas
+        self._id_notifikasi = id_notifikasi
+        self._penerima = penerima
+        self._pesan = pesan
+        self._waktu = waktu or datetime.now()
+        self._sudah_dibaca = bool(sudah_dibaca)
 
     @property
-    def path_berkas(self):
-        return self._path_berkas
+    def id_notifikasi(self):
+        return self._id_notifikasi
 
-    def kirim(self, penerima, pesan):
-        nama, isi = self._siapkan(penerima, pesan)
-        waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        with open(self._path_berkas, "a", encoding="utf-8") as berkas:
-            berkas.write(f"{waktu} | {nama} | {isi}\n")
+    @id_notifikasi.setter
+    def id_notifikasi(self, nilai):
+        if self._id_notifikasi is not None and self._id_notifikasi != nilai:
+            raise ValueError("Id notifikasi tidak boleh diubah.")
+        self._id_notifikasi = nilai
+
+    penerima = property(lambda self: self._penerima)
+    pesan = property(lambda self: self._pesan)
+    waktu = property(lambda self: self._waktu)
+    sudah_dibaca = property(lambda self: self._sudah_dibaca)
+
+    def tandai_dibaca(self, oleh):
+        if (
+            oleh is None
+            or oleh.id_pengguna is None
+            or oleh.id_pengguna != self._penerima.id_pengguna
+        ):
+            raise PermissionError(
+                "Hanya penerima yang dapat menandai notifikasi dibaca."
+            )
+        self._sudah_dibaca = True

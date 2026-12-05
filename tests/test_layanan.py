@@ -1,11 +1,3 @@
-"""Unit test lapisan layanan memakai repositori in-memory (tanpa SQLite).
-
-Jalankan dari folder utama proyek:
-    python -m unittest tests.test_layanan -v
-
-Hasil yang diharapkan mengikuti kolom "Hasil yang Diharapkan" pada
-M1 Bab 8.4 (SK01-SK19).
-"""
 import unittest
 
 from app.models.pengguna import Admin
@@ -18,7 +10,6 @@ from tests.fake_repositori import PenggunaRepositoriMemori, RepositoriMemori
 
 
 class DasarTesLayanan(unittest.TestCase):
-    """Menyiapkan repositori memori, tiga layanan, dan data awal."""
 
     def setUp(self):
         self.repo_pengguna = PenggunaRepositoriMemori()
@@ -52,7 +43,6 @@ class DasarTesLayanan(unittest.TestCase):
             self.admin, "AC Ruang 101", "Gedung A", "Baik"
         )
 
-    # ----- pembantu -----
     def ajukan(self, kategori="Listrik", deskripsi="AC tidak dingin"):
         return self.pengaduan_svc.buat_pengaduan(
             self.pelapor, self.fasilitas.id_fasilitas, kategori, deskripsi
@@ -229,13 +219,34 @@ class TesLayananPengaduan(DasarTesLayanan):
             self.pesan_notifikasi(self.pelapor),
         )
 
-    def test_sk12_teknisi_nonaktif_atau_bukan_teknisi_ditolak(self):
+    def test_br16_teknisi_nonaktif_tidak_bisa_ditugaskan(self):
         pengaduan = self.sampai_diverifikasi()
         self.akun.nonaktifkan_akun(self.admin, self.teknisi.id_pengguna)
-        with self.assertRaises(ValueError):  # BR16
+        jumlah_notif = len(self.pesan_notifikasi(self.pelapor))
+        jumlah_riwayat = len(pengaduan.riwayat)
+        with self.assertRaises(ValueError) as ctx:
             self.pengaduan_svc.tugaskan(
                 self.admin, pengaduan.id_pengaduan, self.teknisi.id_pengguna
             )
+        self.assertIn("tidak aktif", str(ctx.exception))
+        self.assertIsNone(pengaduan.tugas)
+        self.assertEqual(pengaduan.status, StatusPengaduan.DIVERIFIKASI)
+        self.assertEqual(len(pengaduan.riwayat), jumlah_riwayat)
+        self.assertEqual(len(self.pesan_notifikasi(self.pelapor)), jumlah_notif)
+
+    def test_br16_teknisi_aktif_lain_tetap_bisa_ditugaskan(self):
+        pengaduan = self.sampai_diverifikasi()
+        self.akun.nonaktifkan_akun(self.admin, self.teknisi.id_pengguna)
+        ditugaskan = self.pengaduan_svc.tugaskan(
+            self.admin, pengaduan.id_pengaduan, self.teknisi_lain.id_pengguna
+        )
+        self.assertEqual(ditugaskan.status, StatusPengaduan.DITUGASKAN)
+        self.assertEqual(
+            ditugaskan.tugas.teknisi.id_pengguna, self.teknisi_lain.id_pengguna
+        )
+
+    def test_sk12_pengguna_bukan_teknisi_ditolak(self):
+        pengaduan = self.sampai_diverifikasi()
         with self.assertRaises(ValueError):  # Pelapor bukan Teknisi
             self.pengaduan_svc.tugaskan(
                 self.admin, pengaduan.id_pengaduan, self.pelapor.id_pengguna
@@ -363,7 +374,6 @@ class TesLayananPengaduan(DasarTesLayanan):
 
 
 class TesGantiRepositori(DasarTesLayanan):
-    """Bukti DIP: layanan berjalan penuh dengan repositori pengganti SQLite."""
 
     def test_repositori_memori_memenuhi_kontrak_repositori(self):
         for repo in (

@@ -32,7 +32,7 @@
     </form>
 
     <h3>Tolak Pengaduan</h3>
-    <form method="POST"
+    <form method="POST" data-konfirmasi="Yakin menolak pengaduan ini?"
           action="{{ url_for('admin.tolak', id_pengaduan=p.id_pengaduan) }}">
         <label>Alasan Penolakan</label>
         <textarea name="alasan"

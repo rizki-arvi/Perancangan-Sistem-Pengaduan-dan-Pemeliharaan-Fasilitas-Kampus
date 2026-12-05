@@ -7,7 +7,7 @@ class Fasilitas:
         self._nama = self._wajib(nama, "Nama")
         self._lokasi = self._wajib(lokasi, "Lokasi")
         self._kondisi = self._wajib(kondisi, "Kondisi")
-        self.aktif = bool(aktif)
+        self._aktif = bool(aktif)
 
     @staticmethod
     def _wajib(nilai, label):

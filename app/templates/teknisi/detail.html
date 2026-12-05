@@ -36,7 +36,7 @@
     {% endif %}
 </div>
 
-{% if not p.tugas.sudah_mulai %}
+{% if not p.tugas.sudah_dimulai %}
 <div class="card">
     <h3>Mulai Perbaikan</h3>
 
@@ -47,7 +47,7 @@
 </div>
 {% endif %}
 
-{% if p.tugas.sudah_mulai and not p.tugas.sudah_selesai %}
+{% if p.tugas.sudah_dimulai and not p.tugas.sudah_selesai %}
 <div class="card">
     <h3>Tambah Catatan Progres</h3>
 

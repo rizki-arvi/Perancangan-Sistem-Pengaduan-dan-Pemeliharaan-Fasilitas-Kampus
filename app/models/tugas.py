@@ -80,7 +80,7 @@ class TugasPemeliharaan:
 
     def tambah_catatan(self, isi):
         """Catatan progres hanya boleh setelah mulai() dan sebelum selesai()."""
-        if not self.sudah_mulai:
+        if not self.sudah_dimulai:
             raise ValueError(
                 "Catatan progres hanya dapat ditambahkan setelah perbaikan dimulai."
             )

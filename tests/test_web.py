@@ -15,7 +15,7 @@ FIELD_EMAIL = "email"
 FIELD_PASSWORD = "password"
 FIELD_NAMA = "nama"
 
-ADMIN_EMAIL = "admin@demo.test"
+ADMIN_EMAIL = "admin@kampus.test"
 ADMIN_PASSWORD = "admin123"
 
 PELAPOR_EMAIL = "sari@demo.test"
@@ -44,7 +44,11 @@ class DasarTesWeb(unittest.TestCase):
     def registrasi_pelapor(self, email=PELAPOR_EMAIL, password=PELAPOR_PASSWORD):
         return self.klien.post(
             RUTE_REGISTRASI,
-            data={FIELD_NAMA: "Sari Pelapor", FIELD_EMAIL: email, FIELD_PASSWORD: password},
+            data={
+                FIELD_NAMA: "Sari Pelapor",
+                FIELD_EMAIL: email,
+                FIELD_PASSWORD: password,
+            },
         )
 
     def login(self, email, password):

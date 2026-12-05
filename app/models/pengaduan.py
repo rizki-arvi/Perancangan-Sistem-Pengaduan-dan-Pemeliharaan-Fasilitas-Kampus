@@ -99,14 +99,14 @@ class Pengaduan:
             raise ValueError("Deskripsi kerusakan tidak boleh kosong.")
 
         self.id_pengaduan = id_pengaduan
-        self.pelapor = pelapor
-        self.fasilitas = fasilitas
-        self.kategori = kategori
+        self._pelapor = pelapor
+        self._fasilitas = fasilitas
+        self._kategori = kategori
         self._deskripsi = str(deskripsi).strip()
-        self.__status = status
-        self.alasan_penolakan = alasan_penolakan or ""
-        self.tanggal_lapor = tanggal_lapor or datetime.now()
-        self.__riwayat = list(riwayat) if riwayat else []
+        self._status = status
+        self._alasan_penolakan = alasan_penolakan or ""
+        self._tanggal_lapor = tanggal_lapor or datetime.now()
+        self._riwayat = list(riwayat) if riwayat else []
         self._tugas = tugas
 
     @classmethod

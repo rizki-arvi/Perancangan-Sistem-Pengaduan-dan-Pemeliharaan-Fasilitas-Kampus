@@ -6,18 +6,18 @@ Proyek mata kuliah **Pemrograman Berorientasi Objek (ISP132)**, Program Studi S1
 
 > **Catatan:** ini adalah prototipe untuk keperluan pembelajaran. Prioritas dan target waktu penanganan adalah asumsi kelompok untuk simulasi, bukan ketentuan resmi Universitas Jambi. Sistem tidak terintegrasi dengan sistem resmi kampus.
 
-**Status:** Milestone 2 (Desain dan Progres Implementasi), versi terbaru dari rancangan Milestone 1 (revisi).
+**Status:** Milestone 3 (Implementasi Final dan Presentasi). Semua backlog Milestone 2 (B01–B06) telah diselesaikan; 123 unit test lulus.
 
 ---
 
 ## Anggota Kelompok 5
 
-| Nama | NIM | Peran pada Milestone 2 |
+| Nama | NIM | Peran pada Milestone 3 |
 |------|-----|------------------------|
-| Asti Oktapianti | F1E125072 | Models (inti OOP), laporan desain/OOP/SOLID |
-| Rizki Arvi Passa | F1E125054 | Database dan Repositori, struktur file, flowchart |
-| Kayla Innayah | F1E125074 | Layanan (logika bisnis), pengujian |
-| Viana Nurlita | F1E125018 | Koordinator, routes/antarmuka web, integrasi |
+| Asti Oktapianti | F1E125072 | B03 exception domain dan ISP, B04 kanal notifikasi (bersama Kayla) |
+| Rizki Arvi Passa | F1E125054 | B02 tes repositori SQLite, B05 README dan data demo |
+| Kayla Innayah | F1E125074 | B04 kanal notifikasi, B06 tes halaman web, LayananLaporan |
+| Viana Nurlita | F1E125018 | Koordinator, B01 halaman Admin, B05 tampilan baru |
 
 **Dosen Pengampu:** Edi Saputra, S.T., M.Sc.; Pariyadi, S.Kom., M.Kom.; Hamzah Alghifari, S.Kom., M.Kom.; Muhammad Damas Fatih, S.Kom., M.Kom.
 
@@ -44,7 +44,7 @@ Kerusakan dikelompokkan ke dalam empat kategori. Prioritas dan target waktu dite
 | **Admin** | Mengelola data fasilitas dan akun Teknisi, melihat daftar pengaduan terurut prioritas, memverifikasi atau menolak (dengan alasan), menugaskan teknisi aktif, melihat riwayat pemeliharaan |
 | **Teknisi** | Melihat tugas yang ditugaskan kepadanya, memulai perbaikan, menambah catatan progres, menyelesaikan perbaikan dengan catatan penyelesaian |
 
-Fitur lintas peran: validasi data, pembatasan akses sesuai peran, kata sandi disimpan sebagai hash (PBKDF2 + salt), serta pencatatan riwayat dan notifikasi pada setiap perubahan status.
+Fitur lintas peran: validasi data, pembatasan akses sesuai peran, kata sandi disimpan sebagai hash (PBKDF2 + salt), pencatatan riwayat dan notifikasi pada setiap perubahan status, **pencarian** laporan/fasilitas (sesuai hak akses), **statistik dan riwayat laporan** di sidebar, serta **"Ingat saya"** (sesi login 30 hari).
 
 ### Alur Status Pengaduan
 
@@ -75,8 +75,9 @@ Rancangan terdiri atas **20 elemen** dalam tiga kelompok. Lapisan model tidak me
 | Lapisan | Isi | Tanggung jawab |
 |---------|-----|----------------|
 | **Model** | `Pengguna` (abstrak), `Pelapor`, `Admin`, `Teknisi`, `Fasilitas`, `KategoriPengaduan`, `Pengaduan`, `TugasPemeliharaan`, `RiwayatStatus`, `Notifikasi`; enum `StatusPengaduan` dan `Prioritas` | Data entitas dan aturan yang melekat: peran, validasi, alur status, penyelesaian tugas |
-| **Layanan** | `LayananAkun`, `LayananFasilitas`, `LayananPengaduan` | Mengoordinasikan proses bisnis dan memeriksa aktor yang berwenang |
-| **Repositori** | `Repositori` (abstrak), `PenggunaRepositori`, `FasilitasRepositori`, `PengaduanRepositori`, `NotifikasiRepositori` | Menyimpan dan mengambil data dari SQLite |
+| **Layanan** | `LayananAkun`, `LayananFasilitas`, `LayananPengaduan`, `LayananLaporan` (baca-saja), `KebijakanAkses`, `KanalNotifikasi` (abstrak) + `NotifikasiWeb`, `NotifikasiLog` | Mengoordinasikan proses bisnis, hak akses, dan pengiriman notifikasi |
+| **Repositori** | `RepositoriBaca`, `RepositoriTulis`, `Repositori`, `PencariEmail` (kontrak abstrak), `PenggunaRepositori`, `FasilitasRepositori`, `PengaduanRepositori`, `NotifikasiRepositori` | Menyimpan dan mengambil data dari SQLite |
+| **Galat domain** | `GalatDomain`, `TransisiStatusTidakValid` (turunan `ValueError`), `AksesDitolak` (turunan `PermissionError`) | Pesan galat aturan bisnis yang spesifik |
 
 Alur panggilan: **route** -> **layanan** -> **model** -> **repositori**.
 
@@ -87,75 +88,56 @@ Alur panggilan: **route** -> **layanan** -> **model** -> **repositori**.
 | Class dan object | Setiap entitas domain adalah class, misalnya `LayananAkun.registrasi_pelapor()` membuat objek `Pelapor` |
 | Enkapsulasi | `Pengaduan._status` hanya berubah lewat `ubah_status()`; `Pengguna._password_hash` hanya lewat `atur_password()` |
 | Inheritance | `Pengguna` -> `Pelapor`, `Admin`, `Teknisi` |
-| Abstraction | `Pengguna(ABC)` dan `Repositori(ABC)` |
-| Polimorfisme | `peran` dan `daftar_menu()` dipanggil tanpa mengetahui subclass; menu pada `base.html` berasal dari `daftar_menu()` |
+| Abstraction | `Pengguna(ABC)`, `RepositoriBaca`/`RepositoriTulis`, `KanalNotifikasi(ABC)` |
+| Polimorfisme | `daftar_menu()` per peran untuk menu sidebar; `kanal.kirim()` untuk setiap kanal notifikasi; `simpan()` pada repositori SQLite maupun memori |
 
 ### Penerapan Prinsip SOLID
 
 | Prinsip | Penerapan |
 |---------|-----------|
-| **SRP** | `Pengaduan` memegang data dan aturan status; `LayananPengaduan` mengoordinasikan proses; `PengaduanRepositori` menangani penyimpanan |
-| **OCP** | Kategori baru cukup menambah objek `KategoriPengaduan`; peran baru berupa subclass `Pengguna`; penyimpanan baru berupa subclass `Repositori` |
-| **LSP** | `Pelapor`, `Admin`, `Teknisi` dapat dipakai di tempat `Pengguna`; repositori SQLite dan repositori memori memenuhi kontrak yang sama |
-| **ISP** | `Repositori` hanya berisi tiga method umum (`simpan`, `ambil_semua`, `ambil_berdasarkan_id`); `cari_berdasarkan_email` hanya ada di `PenggunaRepositori` |
-| **DIP** | Layanan menerima objek `Repositori` lewat konstruktor; komposisi dilakukan di `create_app()` |
+| **SRP** | `Pengaduan` memegang aturan status; `LayananPengaduan` mengoordinasikan proses; `KebijakanAkses` hanya mengatur hak lihat; `PengaduanRepositori` hanya SQL; route hanya HTTP |
+| **OCP** | Kategori baru = objek baru di `DAFTAR_KATEGORI`; kanal notifikasi baru = subclass `KanalNotifikasi`; peran baru = subclass `Pengguna` |
+| **LSP** | `TransisiStatusTidakValid` tetap tertangkap sebagai `ValueError`; repositori SQLite dan memori saling menggantikan; setiap kanal notifikasi dapat dipakai di tempat `KanalNotifikasi` |
+| **ISP** | Kontrak dipecah: `RepositoriBaca`, `RepositoriTulis`, `PencariEmail`. `LayananLaporan` hanya membutuhkan `RepositoriBaca` |
+| **DIP** | Layanan menerima repositori dan daftar kanal notifikasi lewat konstruktor; semua objek konkret dirakit di `create_app()` |
 
-### Keputusan Desain pada Milestone 2
+### Pembaruan Milestone 3
 
-Beberapa penyesuaian terhadap Milestone 1 (revisi), yang juga dicatat di laporan:
-
-- Akses data memakai **class `Repositori`** (mengikuti struktur file dan penerapan ISP/DIP pada Milestone 1), sedangkan `database/connection.py` hanya berisi `get_connection()` dan `init_db()`.
-- `RiwayatStatus` dan `StatusPengaduan` berada di `models/pengaduan.py`; `Prioritas` berada di `models/kategori.py`.
-- Pemeriksaan "fasilitas harus aktif" dilakukan di `Pengaduan.ajukan()`, bukan di konstruktor, agar pengaduan lama tetap dapat dimuat walau fasilitasnya kemudian dinonaktifkan.
-- Ditambahkan folder `tests/`, `requirements.txt`, dan `README.md` sebagai bukti pengujian dan petunjuk menjalankan. Tidak ada class domain baru.
+| Backlog | Hasil |
+|---------|-------|
+| B01 | Halaman Admin: Data Fasilitas (tambah, ubah, nonaktifkan), Akun Teknisi (buat, nonaktifkan, beban tugas), Riwayat Pemeliharaan (filter status) |
+| B02 | `tests/test_repositori.py`: 11 tes repositori SQLite |
+| B03 | Exception domain dan pemecahan kontrak repositori (ISP) |
+| B04 | Kanal notifikasi abstrak: `NotifikasiWeb` (halaman notifikasi) dan `NotifikasiLog` (`instance/notifikasi.log`) |
+| B05 | Tampilan baru bertema terang putih-biru (landing, login, dashboard dengan sidebar, form pengaduan bergaya lapor.go.id), pencarian, statistik, "Ingat saya", data demo |
+| B06 | `tests/test_halaman.py` dan `tests/test_solid.py`, termasuk regresi bug catatan progres |
 
 ---
 
 ## Struktur Proyek
 
 ```
-<nama-repositori>/
 ├── run.py                    # titik masuk aplikasi
 ├── config.py                 # SECRET_KEY dan path database
+├── isi_data_demo.py          # mengisi data contoh untuk presentasi
 ├── requirements.txt
-├── README.md
 ├── app/
-│   ├── __init__.py           # create_app(): init_db, komposisi DIP, seed, blueprint
-│   ├── routes/
-│   │   ├── auth_routes.py        # login, registrasi, logout, dekorator hak akses
-│   │   ├── pelapor_routes.py
-│   │   ├── admin_routes.py
-│   │   └── teknisi_routes.py
-│   ├── services/
-│   │   ├── layanan_akun.py
-│   │   ├── layanan_fasilitas.py
-│   │   └── layanan_pengaduan.py
-│   ├── models/
-│   │   ├── pengguna.py           # Pengguna, Pelapor, Admin, Teknisi
-│   │   ├── fasilitas.py
-│   │   ├── kategori.py           # Prioritas, KategoriPengaduan
-│   │   ├── pengaduan.py          # StatusPengaduan, RiwayatStatus, Pengaduan
-│   │   ├── tugas.py              # TugasPemeliharaan
-│   │   └── notifikasi.py
-│   ├── repositories/
-│   │   ├── repositori.py         # Repositori (abstrak)
-│   │   ├── repositori_pengguna.py
-│   │   ├── repositori_fasilitas.py
-│   │   ├── repositori_pengaduan.py
-│   │   └── repositori_notifikasi.py
-│   ├── database/
-│   │   ├── connection.py         # get_connection(), init_db()
-│   │   └── schema.sql            # 7 tabel
-│   ├── templates/            # base.html, auth/, pelapor/, admin/, teknisi/
-│   └── static/               # css/, js/, images/
-└── tests/
-    ├── fake_repositori.py        # repositori in-memory (bukti DIP)
-    ├── test_model.py
-    ├── test_repositori.py
-    └── test_layanan.py
+│   ├── __init__.py           # create_app(): komposisi DIP, seed, blueprint, data sidebar
+│   ├── routes/               # auth, pelapor, admin, teknisi, umum (pencarian)
+│   ├── services/             # layanan_akun, layanan_fasilitas, layanan_pengaduan,
+│   │                         # layanan_laporan, kebijakan_akses, kanal_notifikasi
+│   ├── models/               # pengguna, fasilitas, kategori, pengaduan, tugas, notifikasi, galat
+│   ├── repositories/         # repositori (kontrak) + 4 repositori SQLite
+│   ├── database/             # connection.py, schema.sql (7 tabel)
+│   ├── templates/            # base.html, base_publik.html, landing.html, auth/, pelapor/, admin/, teknisi/
+│   └── static/               # css/style.css, js/main.js, images/ (logo-unja.png, kampus.jpg)
+└── tests/                    # test_model, test_layanan, test_repositori, test_web,
+                              # test_halaman, test_solid, fake_repositori
 ```
 
-Tabel basis data: `users`, `facilities`, `complaints`, `status_history`, `maintenance_tasks`, `progress_notes`, `notifications`. Satu pengaduan hanya boleh memiliki satu tugas (constraint `UNIQUE` pada `maintenance_tasks.complaint_id`).
+Tabel basis data: `users`, `facilities`, `complaints`, `status_history`, `maintenance_tasks`, `progress_notes`, `notifications`.
+
+**Foto latar:** simpan foto kampus sebagai `app/static/images/kampus.jpg` (lanskap, ±1920 px). Bila berkas tidak ada, latar otomatis memakai gradasi biru.
 
 ---
 
@@ -178,21 +160,22 @@ source venv/bin/activate
 # 3. Instal dependensi
 pip install -r requirements.txt
 
-# 4. Jalankan aplikasi
+# 4. (Opsional, untuk presentasi) isi data contoh — sekali saja
+python isi_data_demo.py
+
+# 5. Jalankan aplikasi
 python run.py
 ```
 
-Buka `http://127.0.0.1:5000` di browser. Database SQLite dibuat otomatis saat aplikasi pertama kali dijalankan (`init_db()`), beserta data demo.
+Buka `http://127.0.0.1:5000` di browser. Database SQLite (`instance/pengaduan.db`) dibuat otomatis saat aplikasi pertama kali dijalankan. Untuk mengulang dari awal, hapus folder `instance/`.
 
 ### Akun Demo
 
-> ⚠️ **Isi sebelum dikumpulkan:** ganti dengan akun demo yang dibuat pada langkah seed di `create_app()`.
-
 | Peran | Email | Kata sandi |
 |-------|-------|------------|
-| Admin | _(isi)_ | _(isi)_ |
-| Teknisi | _(isi)_ | _(isi)_ |
-| Pelapor | daftar sendiri lewat halaman registrasi | |
+| Admin | admin@kampus.test | admin123 |
+| Teknisi | teknisi@kampus.test (dan rudi@kampus.test setelah data demo) | teknisi123 |
+| Pelapor | asti@kampus.test, viana@kampus.test (setelah data demo), atau daftar lewat halaman registrasi | pelapor123 |
 
 ### Menjalankan Pengujian
 
@@ -204,6 +187,8 @@ python -m unittest discover -v
 python -m unittest tests.test_model -v
 python -m unittest tests.test_repositori -v
 python -m unittest tests.test_layanan -v
+python -m unittest tests.test_web tests.test_halaman -v
+python -m unittest tests.test_solid -v
 ```
 
 Pengujian mencakup skenario normal serta kasus negatif: registrasi email ganda (SK02), pengaduan tidak valid (SK06), loncat status (SK13), selesai tanpa catatan (SK17), dan teknisi mengakses tugas orang lain (SK18). Layanan juga diuji dengan repositori in-memory untuk membuktikan penerapan DIP.
@@ -214,7 +199,10 @@ Pengujian mencakup skenario normal serta kasus negatif: registrasi email ganda (
 
 | Fitur | Rute |
 |-------|------|
+| Halaman depan | `/` |
 | Registrasi / Login / Logout | `POST /register`, `POST /login`, `GET /logout` |
+| Beranda Pelapor | `/pelapor/beranda` |
+| Pencarian | `/cari?q=...` |
 | Ajukan pengaduan | `/pelapor/ajukan` |
 | Pengaduan dan notifikasi saya | `/pelapor/pengaduan`, `/pelapor/notifikasi` |
 | Daftar, verifikasi, tolak, tugaskan | `/admin/pengaduan`, `/admin/pengaduan/<id>/tugaskan` |
@@ -235,12 +223,12 @@ Pengujian mencakup skenario normal serta kasus negatif: registrasi email ganda (
 
 ## Di Luar Lingkup
 
-Integrasi dengan sistem resmi Universitas Jambi, unggah foto kerusakan, dan pengelolaan anggaran perbaikan.
+Integrasi dengan sistem resmi Universitas Jambi, unggah foto kerusakan, lupa kata sandi lewat email, dan pengelolaan anggaran perbaikan.
 
 ## Rencana Milestone
 
 | Milestone | Fokus | Pertemuan |
 |-----------|-------|-----------|
 | 1 | Analisis kebutuhan, use case, desain class, dan penerapan SOLID | 9 sampai 11 |
-| 2 | Desain dan progres implementasi (dokumen ini) | 14 |
-| 3 | Implementasi final, pengujian, dan presentasi | 15 sampai 16 |
+| 2 | Desain dan progres implementasi | 14 |
+| 3 | Implementasi final, pengujian, dan presentasi (versi ini) | 15 sampai 16 |

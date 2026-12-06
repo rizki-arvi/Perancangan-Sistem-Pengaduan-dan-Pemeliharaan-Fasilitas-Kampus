@@ -39,7 +39,5 @@ class Notifikasi:
             or oleh.id_pengguna is None
             or oleh.id_pengguna != self._penerima.id_pengguna
         ):
-            raise PermissionError(
-                "Hanya penerima yang dapat menandai notifikasi dibaca."
-            )
+            raise AksesDitolak("Hanya penerima yang dapat menandai notifikasi dibaca.")
         self._sudah_dibaca = True

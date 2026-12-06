@@ -1,6 +1,7 @@
 """Aplikasi Flask. create_app() adalah titik komposisi (DIP):
 objek konkret dibuat di sini lalu disuntikkan ke layanan lewat konstruktor.
 """
+
 import os
 from datetime import timedelta
 from functools import partial
@@ -26,7 +27,7 @@ def create_app(konfigurasi=None):
 
     app = Flask(__name__)
     app.config.from_object(Config)
-    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(days=30)) 
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(days=30))
     if konfigurasi:
         app.config.update(konfigurasi)
 
@@ -44,7 +45,10 @@ def create_app(konfigurasi=None):
     path_log = app.config.get("NOTIFIKASI_LOG") or os.path.join(
         os.path.dirname(os.path.abspath(path)), "notifikasi.log"
     )
-    kanal = [NotifikasiWeb(r_notifikasi), NotifikasiLog(path_log)]  # (c2) kanal notifikasi
+    kanal = [
+        NotifikasiWeb(r_notifikasi),
+        NotifikasiLog(path_log),
+    ]  # (c2) kanal notifikasi
     app.extensions["layanan_pengaduan"] = LayananPengaduan(
         r_pengaduan, r_fasilitas, r_pengguna, r_notifikasi, kanal
     )
@@ -60,11 +64,24 @@ def create_app(konfigurasi=None):
         ]:
             r_fasilitas.simpan(Fasilitas(nama, lokasi, kondisi))
 
-    from app.routes import admin_routes, auth_routes, pelapor_routes, teknisi_routes, umum_routes
+    from app.routes import (
+        admin_routes,
+        auth_routes,
+        pelapor_routes,
+        teknisi_routes,
+        umum_routes,
+    )
 
-    for modul in (auth_routes, pelapor_routes, admin_routes, teknisi_routes, umum_routes):  # (e)
+    for modul in (
+        auth_routes,
+        pelapor_routes,
+        admin_routes,
+        teknisi_routes,
+        umum_routes,
+    ):  # (e)
         app.register_blueprint(modul.bp)
 
+    from app.routes.slide import daftar_slide
     from app.routes.auth_routes import pengguna_saat_ini
 
     # Nama menu (dari daftar_menu() tiap peran) -> (endpoint, ikon)
@@ -79,22 +96,32 @@ def create_app(konfigurasi=None):
         "Riwayat Pemeliharaan": ("admin.riwayat", "riwayat"),
         "Tugas Saya": ("teknisi.tugas", "alat"),
     }
-    RUTE_DETAIL = {"Pelapor": "pelapor.detail", "Admin": "admin.detail", "Teknisi": "teknisi.detail"}
-    JUDUL_RIWAYAT = {"Pelapor": "Riwayat Laporan Saya", "Admin": "Pengaduan Terbaru",
-                     "Teknisi": "Tugas Terbaru"}
+    RUTE_DETAIL = {
+        "Pelapor": "pelapor.detail",
+        "Admin": "admin.detail",
+        "Teknisi": "teknisi.detail",
+    }
+    JUDUL_RIWAYAT = {
+        "Pelapor": "Riwayat Laporan Saya",
+        "Admin": "Pengaduan Terbaru",
+        "Teknisi": "Tugas Terbaru",
+    }
 
     @app.context_processor
     def sisipkan():  # (f) data bersama untuk topbar dan sidebar
+        slide = daftar_slide(app.static_folder)  # foto banner carousel
         pengguna = pengguna_saat_ini()
         if pengguna is None:
-            return {"pengguna": None, "menu": []}
+            return {"pengguna": None, "menu": [], "slide": slide}
         laporan = app.extensions["layanan_laporan"]
         menu = [(m, *URL_MENU[m]) for m in pengguna.daftar_menu() if m in URL_MENU]
         kata = pengguna.nama.split()
         belum_dibaca = 0
         if pengguna.peran == "Pelapor":
-            belum_dibaca = sum(not n.sudah_dibaca for n in
-                               app.extensions["layanan_pengaduan"].daftar_notifikasi(pengguna))
+            belum_dibaca = sum(
+                not n.sudah_dibaca
+                for n in app.extensions["layanan_pengaduan"].daftar_notifikasi(pengguna)
+            )
         return {
             "pengguna": pengguna,
             "menu": menu,
@@ -105,6 +132,7 @@ def create_app(konfigurasi=None):
             "rute_detail": RUTE_DETAIL[pengguna.peran],
             "judul_riwayat": JUDUL_RIWAYAT[pengguna.peran],
             "belum_dibaca": belum_dibaca,
+            "slide": slide,
         }
 
     return app

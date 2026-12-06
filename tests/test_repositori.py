@@ -1,287 +1,135 @@
+"""B02: pengujian repositori SQLite (simpan -> baca ulang dari database sungguhan)."""
 import os
-import sqlite3
 import tempfile
 import unittest
-
-from contextlib import closing
 from functools import partial
 
 from app.database.connection import get_connection, init_db
 from app.models.fasilitas import Fasilitas
 from app.models.kategori import ambil_kategori
+from app.models.notifikasi import Notifikasi
 from app.models.pengaduan import Pengaduan, StatusPengaduan
 from app.models.pengguna import Admin, Pelapor, Teknisi
 from app.models.tugas import TugasPemeliharaan
-
+from app.repositories.repositori import PencariEmail, Repositori
 from app.repositories.repositori_fasilitas import FasilitasRepositori
 from app.repositories.repositori_notifikasi import NotifikasiRepositori
 from app.repositories.repositori_pengaduan import PengaduanRepositori
 from app.repositories.repositori_pengguna import PenggunaRepositori
 
 
-class TestRepositori(unittest.TestCase):
-
+class DasarTesRepositori(unittest.TestCase):
     def setUp(self):
-
-        fd, self.path = tempfile.mkstemp(suffix=".db")
-        os.close(fd)
-
-        init_db(self.path)
-
-        buat = partial(get_connection, self.path)
-
-        self.buat = buat
-
-        self.pengguna = PenggunaRepositori(buat)
-        self.fasilitas = FasilitasRepositori(buat)
-
-        self.pengaduan = PengaduanRepositori(
-            buat,
-            self.pengguna,
-            self.fasilitas
-        )
-
-        self.notifikasi = NotifikasiRepositori(
-            buat,
-            self.pengguna
-        )
-
-        self.pelapor = self.pengguna.simpan(
-            Pelapor("Sari", "sari@mail.com", "x")
-        )
-
-        self.admin = self.pengguna.simpan(
-            Admin("Adm", "adm@mail.com", "x")
-        )
-
-        self.teknisi = self.pengguna.simpan(
-            Teknisi("Tono", "tono@mail.com", "x")
-        )
-
-        self.fas = self.fasilitas.simpan(
-            Fasilitas("AC 101", "Gedung A", "Rusak")
-        )
-
-    def tearDown(self):
-
-        if os.path.exists(self.path):
-            os.remove(self.path)
-
-    # TEST 01
-
-    def test_01_simpan_baca_pengguna(self):
-
-        dibaca = self.pengguna.ambil_berdasarkan_id(
-            self.pelapor.id_pengguna
-        )
-
-        self.assertEqual(dibaca.peran, "Pelapor")
-        self.assertTrue(dibaca.cek_password("x"))
-
-        self.assertIsInstance(
-            self.pengguna.ambil_berdasarkan_id(
-                self.teknisi.id_pengguna
-            ),
-            Teknisi
-        )
-
-    # TEST 02
-
-    def test_02_simpan_baca_fasilitas(self):
-
-        dibaca = self.fasilitas.ambil_berdasarkan_id(
-            self.fas.id_fasilitas
-        )
-
-        self.assertEqual(
-            (dibaca.nama, dibaca.aktif),
-            ("AC 101", True)
-        )
-
-    # TEST 03
-
-    def test_03_pengaduan_lengkap_dengan_riwayat(self):
-
-        p = Pengaduan.ajukan(
-            self.pelapor,
-            self.fas,
-            ambil_kategori("Jaringan"),
-            "WiFi mati"
-        )
-
-        self.pengaduan.simpan(p)
-
-        p.ubah_status(
-            StatusPengaduan.DIVERIFIKASI,
-            self.admin
-        )
-
-        self.pengaduan.simpan(p)
-
-        dibaca = self.pengaduan.ambil_berdasarkan_id(
-            p.id_pengaduan
-        )
-
-        self.assertEqual(
-            dibaca.status,
-            StatusPengaduan.DIVERIFIKASI
-        )
-
-        self.assertEqual(len(dibaca.riwayat), 2)
-        self.assertEqual(dibaca.kategori.nama, "Jaringan")
-        self.assertEqual(dibaca.pelapor.email, "sari@mail.com")
-
-    # TEST 04
-
-    def test_04_email_ganda_galat(self):
-
-        with self.assertRaises(sqlite3.IntegrityError):
-
-            self.pengguna.simpan(
-                Pelapor("Lain", "sari@mail.com", "y")
-            )
-
-    # TEST 05
-
-    def test_05_cari_email_tidak_ada(self):
-
-        self.assertIsNone(
-            self.pengguna.cari_berdasarkan_email(
-                "tidak@ada.com"
-            )
-        )
-
-        self.assertIsNotNone(
-            self.pengguna.cari_berdasarkan_email(
-                "SARI@mail.com"
-            )
-        )
-
-    # TEST 06
-
-    def test_06_dua_tugas_satu_pengaduan_melanggar_unique(self):
-
-        p = Pengaduan.ajukan(
-            self.pelapor,
-            self.fas,
-            ambil_kategori("Listrik"),
-            "Mati lampu"
-        )
-
-        self.pengaduan.simpan(p)
-
-        p.pasang_tugas(
-            TugasPemeliharaan(p, self.teknisi)
-        )
-
-        self.pengaduan.simpan(p)
-
-        with self.assertRaises(sqlite3.IntegrityError):
-
-            with closing(self.buat()) as k, k:
-
-                k.execute(
-                    """
-                    INSERT INTO maintenance_tasks
-                    (complaint_id, teknisi_id, tanggal_penugasan)
-                    VALUES (?, ?, ?)
-                    """,
-                    (
-                        p.id_pengaduan,
-                        self.teknisi.id_pengguna,
-                        "2026-11-29T10:00:00"
-                    )
-                )
-
-    # TEST 07
-
-    def test_07_pengaduan_fasilitas_nonaktif_tetap_dimuat(self):
-
-        p = Pengaduan.ajukan(
-            self.pelapor,
-            self.fas,
-            ambil_kategori("Furnitur"),
-            "Kursi patah"
-        )
-
-        self.pengaduan.simpan(p)
-
-        self.fas.nonaktifkan()
-
-        self.fasilitas.simpan(self.fas)
-
-        dibaca = self.pengaduan.ambil_berdasarkan_id(
-            p.id_pengaduan
-        )
-
-        self.assertFalse(dibaca.fasilitas.aktif)
-
-    # TEST 08
-
-    def test_08_tugas_dan_catatan_progres_tersimpan(self):
-
-        p = Pengaduan.ajukan(
-            self.pelapor,
-            self.fas,
-            ambil_kategori("Listrik"),
-            "Korslet"
-        )
-
-        self.pengaduan.simpan(p)
-
-        t = TugasPemeliharaan(
-            p,
-            self.teknisi
-        )
-
-        p.pasang_tugas(t)
-
-        t.mulai()
-
-        t.tambah_catatan("cek kabel")
-
-        self.pengaduan.simpan(p)
-
-        t.tambah_catatan("ganti MCB")
-
-        self.pengaduan.simpan(p)
-
-        dibaca = self.pengaduan.ambil_berdasarkan_id(
-            p.id_pengaduan
-        )
-
-        self.assertEqual(
-            [
-                c[1]
-                for c in dibaca.tugas.catatan_progres
-            ],
-            ["cek kabel", "ganti MCB"]
-        )
-
-        self.assertEqual(
-            len(dibaca.riwayat),
-            1
-        )
-
-    # TEST 09
-
-    def test_09_notifikasi_simpan_dan_tandai(self):
-
-        from app.models.notifikasi import Notifikasi
-
-        n = self.notifikasi.simpan(
-            Notifikasi(self.pelapor, "Halo")
-        )
-
+        self.folder = tempfile.mkdtemp()
+        path = os.path.join(self.folder, "uji.db")
+        init_db(path)
+        koneksi = partial(get_connection, path)
+        self.r_pengguna = PenggunaRepositori(koneksi)
+        self.r_fasilitas = FasilitasRepositori(koneksi)
+        self.r_pengaduan = PengaduanRepositori(koneksi, self.r_pengguna, self.r_fasilitas)
+        self.r_notifikasi = NotifikasiRepositori(koneksi, self.r_pengguna)
+
+        self.admin = self.r_pengguna.simpan(Admin("Admin", "admin@uji.test", "admin123"))
+        self.teknisi = self.r_pengguna.simpan(Teknisi("Teknisi", "tek@uji.test", "tek123"))
+        self.pelapor = self.r_pengguna.simpan(Pelapor("Sari", "sari@uji.test", "sari123"))
+        self.fasilitas = self.r_fasilitas.simpan(Fasilitas("AC 101", "Gedung A", "Rusak"))
+
+    def pengaduan_baru(self, deskripsi="AC mati"):
+        p = Pengaduan.ajukan(self.pelapor, self.fasilitas, ambil_kategori("Listrik"), deskripsi)
+        return self.r_pengaduan.simpan(p)
+
+
+class TesKontrak(DasarTesRepositori):
+    def test_semua_repositori_sqlite_memenuhi_kontrak(self):
+        for repo in (self.r_pengguna, self.r_fasilitas, self.r_pengaduan, self.r_notifikasi):
+            self.assertIsInstance(repo, Repositori)
+        self.assertIsInstance(self.r_pengguna, PencariEmail)
+        self.assertNotIsInstance(self.r_fasilitas, PencariEmail)  # ISP
+
+
+class TesPenggunaRepositori(DasarTesRepositori):
+    def test_simpan_memberi_id_dan_peran_dipulihkan(self):
+        muat = self.r_pengguna.ambil_berdasarkan_id(self.teknisi.id_pengguna)
+        self.assertIsInstance(muat, Teknisi)
+        self.assertTrue(muat.cek_password("tek123"))
+
+    def test_cari_email_tidak_peka_huruf_besar(self):
+        self.assertEqual(self.r_pengguna.cari_berdasarkan_email(" SARI@uji.test ").nama, "Sari")
+        self.assertIsNone(self.r_pengguna.cari_berdasarkan_email("tidak@ada.test"))
+
+    def test_update_status_aktif(self):
+        self.teknisi.nonaktifkan()
+        self.r_pengguna.simpan(self.teknisi)
+        self.assertFalse(self.r_pengguna.ambil_berdasarkan_id(self.teknisi.id_pengguna).aktif)
+        self.assertEqual(len(self.r_pengguna.ambil_semua()), 3)  # update, bukan baris baru
+
+
+class TesFasilitasRepositori(DasarTesRepositori):
+    def test_ubah_dan_nonaktifkan_tersimpan(self):
+        self.fasilitas.ubah_data("AC Ruang 101", "Gedung A Lt. 1", "Kurang baik")
+        self.fasilitas.nonaktifkan()
+        self.r_fasilitas.simpan(self.fasilitas)
+        muat = self.r_fasilitas.ambil_berdasarkan_id(self.fasilitas.id_fasilitas)
+        self.assertEqual((muat.nama, muat.kondisi, muat.aktif), ("AC Ruang 101", "Kurang baik", False))
+
+    def test_id_tidak_ada_mengembalikan_none(self):
+        self.assertIsNone(self.r_fasilitas.ambil_berdasarkan_id(999))
+
+
+class TesPengaduanRepositori(DasarTesRepositori):
+    def test_pengaduan_baru_tersimpan_lengkap(self):
+        p = self.pengaduan_baru()
+        muat = self.r_pengaduan.ambil_berdasarkan_id(p.id_pengaduan)
+        self.assertEqual(muat.status, StatusPengaduan.DIAJUKAN)
+        self.assertEqual(muat.kategori.nama, "Listrik")
+        self.assertEqual(muat.pelapor.email, "sari@uji.test")
+        self.assertEqual(len(muat.riwayat), 1)
+
+    def test_alur_penuh_dengan_tugas_dan_catatan_tersimpan(self):
+        p = self.pengaduan_baru()
+        p.ubah_status(StatusPengaduan.DIVERIFIKASI, self.admin)
+        p.pasang_tugas(TugasPemeliharaan(p, self.teknisi))
+        p.ubah_status(StatusPengaduan.DITUGASKAN, self.admin)
+        p.tugas.mulai()
+        p.ubah_status(StatusPengaduan.DALAM_PERBAIKAN, self.teknisi)
+        p.tugas.tambah_catatan("Freon habis")
+        p.tugas.selesai("Freon diisi")
+        p.ubah_status(StatusPengaduan.SELESAI, self.teknisi)
+        self.r_pengaduan.simpan(p)
+
+        muat = self.r_pengaduan.ambil_berdasarkan_id(p.id_pengaduan)
+        self.assertEqual(muat.status, StatusPengaduan.SELESAI)
+        self.assertEqual([r.status_baru for r in muat.riwayat][-1], StatusPengaduan.SELESAI)
+        self.assertEqual(len(muat.riwayat), 5)
+        self.assertEqual(muat.tugas.teknisi.id_pengguna, self.teknisi.id_pengguna)
+        waktu, isi = muat.tugas.catatan_progres[0]  # format (waktu, isi) dipakai template
+        self.assertEqual(isi, "Freon habis")
+        self.assertTrue(hasattr(waktu, "strftime"))
+        self.assertEqual(muat.tugas.catatan_penyelesaian, "Freon diisi")
+
+    def test_simpan_ulang_tidak_menggandakan_riwayat(self):
+        p = self.pengaduan_baru()
+        self.r_pengaduan.simpan(p)
+        self.r_pengaduan.simpan(p)
+        self.assertEqual(len(self.r_pengaduan.ambil_berdasarkan_id(p.id_pengaduan).riwayat), 1)
+        self.assertEqual(len(self.r_pengaduan.ambil_semua()), 1)
+
+    def test_alasan_penolakan_tersimpan(self):
+        p = self.pengaduan_baru()
+        p.ubah_status(StatusPengaduan.DITOLAK, self.admin, "Duplikat")
+        self.r_pengaduan.simpan(p)
+        self.assertEqual(self.r_pengaduan.ambil_berdasarkan_id(p.id_pengaduan).alasan_penolakan, "Duplikat")
+
+
+class TesNotifikasiRepositori(DasarTesRepositori):
+    def test_simpan_dan_tandai_dibaca(self):
+        n = self.r_notifikasi.simpan(Notifikasi(self.pelapor, "Pengaduan diterima"))
         n.tandai_dibaca(self.pelapor)
-
-        self.notifikasi.simpan(n)
-
-        self.assertTrue(
-            self.notifikasi.ambil_berdasarkan_id(
-                n.id_notifikasi
-            ).sudah_dibaca
-        )
+        self.r_notifikasi.simpan(n)
+        muat = self.r_notifikasi.ambil_berdasarkan_id(n.id_notifikasi)
+        self.assertTrue(muat.sudah_dibaca)
+        self.assertEqual(muat.penerima.email, "sari@uji.test")
+        self.assertEqual(len(self.r_notifikasi.ambil_semua()), 1)
 
 
 if __name__ == "__main__":

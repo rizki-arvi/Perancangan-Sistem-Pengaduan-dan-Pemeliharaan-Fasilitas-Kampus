@@ -4,7 +4,8 @@ Bukti DIP (M1 Bab 8.5 poin 5): layanan hanya bergantung pada abstraksi
 Repositori, sehingga implementasi penyimpanan dapat diganti dengan kelas
 di berkas ini tanpa mengubah logika bisnis.
 """
-from app.repositories.repositori import Repositori
+
+from app.repositories.repositori import PencariEmail, Repositori
 
 
 class RepositoriMemori(Repositori):
@@ -36,7 +37,7 @@ class RepositoriMemori(Repositori):
         return self._data.get(id_objek)
 
 
-class PenggunaRepositoriMemori(RepositoriMemori):
+class PenggunaRepositoriMemori(RepositoriMemori, PencariEmail):
     """Repositori pengguna dengan method khusus cari_berdasarkan_email."""
 
     def __init__(self):

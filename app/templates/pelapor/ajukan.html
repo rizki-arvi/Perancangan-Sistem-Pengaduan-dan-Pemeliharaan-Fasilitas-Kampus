@@ -1,37 +1,59 @@
 {% extends "base.html" %}
-
-{% block title %}Ajukan Pengaduan{% endblock %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Sampaikan Laporan{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>Ajukan Pengaduan Fasilitas</h2>
-    <p>Isi formulir berikut untuk melaporkan kerusakan fasilitas kampus.</p>
+<section class="lapor-hero">
+    <h1>Layanan Pengaduan Fasilitas Kampus</h1>
+    <p>Sampaikan kerusakan fasilitas kampus secara langsung kepada pengelola</p>
+</section>
 
-    <form method="POST">
-        <label>Fasilitas</label>
-        <select name="fasilitas" required>
-            <option value="">-- Pilih Fasilitas --</option>
+<div class="lapor-kartu">
+    <div class="lapor-kepala">Sampaikan Laporan Anda</div>
+    <form method="POST" class="lapor-isi">
+        <div class="tips">
+            <strong>Perhatikan cara menyampaikan laporan yang baik:</strong>
+            sebutkan apa yang rusak, di mana tepatnya, sejak kapan, dan dampaknya bagi kegiatan.
+        </div>
+
+        <label for="fasilitas">Pilih Fasilitas *</label>
+        <select name="fasilitas" id="fasilitas" required>
+            <option value="">-- Pilih fasilitas yang rusak --</option>
             {% for f in fasilitas %}
-                <option value="{{ f.id_fasilitas }}">
-                    {{ f.nama }} - {{ f.lokasi }}
+                <option value="{{ f.id_fasilitas }}" {{ 'selected' if isian.get('fasilitas') == f.id_fasilitas|string }}>
+                    {{ f.nama }} — {{ f.lokasi }}
                 </option>
             {% endfor %}
         </select>
 
-        <label>Kategori Kerusakan</label>
-        <select name="kategori" required>
-            <option value="">-- Pilih Kategori --</option>
+        <label>Kategori Kerusakan *</label>
+        <div class="pilih-kategori">
             {% for k in kategori %}
-                <option value="{{ k.nama }}">{{ k.nama }}</option>
+                <label>
+                    <input type="radio" name="kategori" value="{{ k.nama }}" required
+                           {{ 'checked' if isian.get('kategori') == k.nama }}>
+                    <span><strong>{{ k.nama }}</strong>
+                        <small>Prioritas {{ k.prioritas.value }} · target {{ k.target_hari }} hari</small></span>
+                </label>
             {% endfor %}
-        </select>
+        </div>
 
-        <label>Deskripsi Kerusakan</label>
-        <textarea name="deskripsi"
-                  placeholder="Jelaskan kerusakan yang terjadi..."
-                  required></textarea>
+        <label for="deskripsi">Isi Laporan *</label>
+        <textarea name="deskripsi" id="deskripsi" data-hitung="hitung-deskripsi" required
+                  placeholder="Ketik isi laporan Anda...">{{ isian.get('deskripsi', '') }}</textarea>
+        <div class="penghitung" id="hitung-deskripsi">0 karakter</div>
 
-        <button type="submit">Kirim Pengaduan</button>
+        <div class="lapor-kaki">
+            <small class="redup">Prioritas dan target waktu ditentukan otomatis dari kategori.</small>
+            <button type="submit" class="tombol-lapor">LAPOR!</button>
+        </div>
     </form>
+</div>
+
+<div class="alur">
+    <div><div class="nomor">1</div><strong>Tulis Laporan</strong><small>Laporkan kerusakan dengan jelas dan lengkap</small></div>
+    <div><div class="nomor">2</div><strong>Verifikasi Admin</strong><small>Admin memeriksa laporan: diterima atau ditolak beserta alasan</small></div>
+    <div><div class="nomor">3</div><strong>Penugasan Teknisi</strong><small>Laporan yang valid diteruskan ke teknisi</small></div>
+    <div><div class="nomor">4</div><strong>Proses Perbaikan</strong><small>Teknisi mencatat progres perbaikan</small></div>
+    <div><div class="nomor">5</div><strong>Selesai</strong><small>Anda menerima notifikasi di setiap tahap</small></div>
 </div>
 {% endblock %}

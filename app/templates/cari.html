@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Pencarian{% endblock %}
+{% block content %}
+<div class="kepala-halaman">
+    <div><h1>Hasil Pencarian</h1><p class="redup">Kata kunci: “{{ kata }}”</p></div>
+</div>
+<div class="kartu">
+    <h2>Laporan ({{ hasil.pengaduan|length }})</h2>
+    {% if hasil.pengaduan %}
+    <table>
+        <thead><tr><th>No.</th><th>Fasilitas</th><th>Kategori</th><th>Isi Laporan</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for p in hasil.pengaduan %}
+            <tr>
+                <td>{{ p.id_pengaduan }}</td>
+                <td><strong>{{ p.fasilitas.nama }}</strong><br><span class="redup kecil">{{ p.fasilitas.lokasi }}</span></td>
+                <td>{{ p.kategori.nama }}</td>
+                <td>{{ p.deskripsi|truncate(60) }}</td>
+                <td>{{ lencana_status(p.status) }}</td>
+                <td><a class="tombol garis kecil" href="{{ url_for(rute_detail_hasil, id_pengaduan=p.id_pengaduan) }}">Detail</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p class="kosong">Tidak ada laporan yang cocok.</p>{% endif %}
+</div>
+<div class="kartu">
+    <h2>Fasilitas ({{ hasil.fasilitas|length }})</h2>
+    {% if hasil.fasilitas %}
+    <table>
+        <thead><tr><th>Nama</th><th>Lokasi</th><th>Kondisi</th>{% if pengguna.peran == 'Pelapor' %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for f in hasil.fasilitas %}
+            <tr><td>{{ f.nama }}</td><td>{{ f.lokasi }}</td><td>{{ f.kondisi }}</td>
+            {% if pengguna.peran == 'Pelapor' %}<td><a class="tombol garis kecil" href="{{ url_for('pelapor.ajukan') }}">Laporkan</a></td>{% endif %}</tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p class="kosong">Tidak ada fasilitas yang cocok.</p>{% endif %}
+</div>
+{% endblock %}

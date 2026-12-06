@@ -1,42 +1,32 @@
-{% extends "base.html" %}
+{% extends "base_publik.html" %}
+{% block title %}Masuk{% endblock %}
+{% block kelas_topbar %}transparan{% endblock %}
 
-{% block title %}Login - Pengaduan Kampus{% endblock %}
-
-{% block content %}
-
-<div class="card" style="max-width: 450px; margin: 40px auto;">
-
-    <h2>Login Pengguna</h2>
-
-    <p>Silakan masuk menggunakan akun yang sudah terdaftar.</p>
-
-    <form method="POST">
-
-        <label>Email</label>
-        <input
-            type="email"
-            name="email"
-            placeholder="Masukkan email"
-            required
-        >
-
-        <label>Password</label>
-        <input
-            type="password"
-            name="password"
-            placeholder="Masukkan password"
-            required
-        >
-
-        <button type="submit">Login</button>
-
-    </form>
-
-    <p style="margin-top: 20px;">
-        Belum punya akun?
-        <a href="{{ url_for('auth.register') }}">Daftar di sini</a>
-    </p>
-
+{% block isi %}
+<div class="latar-publik">
+    <div class="tengah">
+        <div class="kartu-masuk">
+            <img src="{{ url_for('static', filename='images/logo-unja.png') }}" alt="Logo Universitas Jambi">
+            <h1>Masuk ke Lapor Kampus</h1>
+            <p class="redup">Gunakan akun kampus untuk melaporkan fasilitas</p>
+            <form method="POST">
+                {{ flash() }}
+                <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+                <input type="email" name="email" placeholder="Email Kampus" aria-label="Email kampus" required autofocus>
+                <div class="kolom-sandi">
+                    <input type="password" name="password" id="sandi" placeholder="Kata Sandi" aria-label="Kata sandi" required>
+                    <button type="button" data-lihat-sandi="sandi" aria-label="Tampilkan kata sandi">{{ ikon("mata") }}</button>
+                </div>
+                <div class="baris-ingat">
+                    <label><input type="checkbox" name="ingat" value="1" checked> Ingat saya</label>
+                </div>
+                <button type="submit" class="tombol penuh">Masuk</button>
+            </form>
+            <div class="bawah">
+                <span class="redup">Belum punya akun? <a class="tautan" href="{{ url_for('auth.register') }}">Daftar sebagai Pelapor</a></span>
+                <a href="{{ url_for('auth.beranda') }}">Kembali ke Beranda</a>
+            </div>
+        </div>
+    </div>
 </div>
-
 {% endblock %}

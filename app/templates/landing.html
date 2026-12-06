@@ -1,0 +1,31 @@
+{% extends "base_publik.html" %}
+{% block title %}Beranda{% endblock %}
+{% block kelas_topbar %}transparan{% endblock %}
+
+{% block topbar_tengah %}
+<form class="cari" method="GET" action="{{ url_for('umum.cari') }}" role="search">
+    {{ ikon("cari") }}
+    <input type="search" name="q" placeholder="Cari laporan atau fasilitas..." aria-label="Cari laporan atau fasilitas">
+</form>
+{% endblock %}
+
+{% block topbar_kanan %}
+<a class="tombol-masuk" href="{{ url_for('auth.login') }}">Masuk</a>
+{% endblock %}
+
+{% block isi %}
+<section class="hero">
+    {{ flash() }}
+    <h1>Layanan Pengaduan Fasilitas Kampus</h1>
+    <ol>
+        <li>Login Akun Mahasiswa/Staf</li>
+        <li>Pilih Fasilitas &amp; Kategori Kerusakan</li>
+        <li>Tulis Deskripsi Kerusakan</li>
+        <li>Pantau Status Perbaikan</li>
+    </ol>
+    <div class="aksi">
+        <a class="tombol besar" href="{{ url_for('auth.login', next='ajukan') }}">Buat Laporan Sekarang</a>
+        <a class="tombol garis besar" href="{{ url_for('auth.login', next='status') }}">Lihat Status</a>
+    </div>
+</section>
+{% endblock %}

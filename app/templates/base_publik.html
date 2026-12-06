@@ -1,0 +1,23 @@
+{% from "_ikon.html" import ikon, flash %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lapor Kampus{% endblock %} — Lapor Kampus</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/logo-unja.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="halaman-publik">
+<header class="topbar {% block kelas_topbar %}{% endblock %}">
+    <a class="merek" href="{{ url_for('auth.beranda') }}">
+        <img src="{{ url_for('static', filename='images/logo-unja.png') }}" alt="Logo Universitas Jambi">
+        LAPOR KAMPUS
+    </a>
+    {% block topbar_tengah %}<div class="ruang"></div>{% endblock %}
+    {% block topbar_kanan %}{% endblock %}
+</header>
+{% block isi %}{% endblock %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

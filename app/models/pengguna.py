@@ -1,5 +1,4 @@
 """Model pengguna: Pengguna (abstrak), Pelapor, Admin, Teknisi.
-
 Lapisan model tidak boleh mengimpor flask maupun sqlite3.
 """
 
@@ -14,8 +13,7 @@ _ITERASI = 100_000
 
 
 class Pengguna(ABC):
-    """Kelas dasar semua pengguna: identitas akun, kata sandi, dan status aktif."""
-
+   
     def __init__(
         self,
         nama,
@@ -98,7 +96,7 @@ class Pelapor(Pengguna):
         return "Pelapor"
 
     def daftar_menu(self):
-        return ["Ajukan Pengaduan", "Pengaduan Saya", "Notifikasi"]
+        return ["Beranda", "Ajukan Pengaduan", "Pengaduan Saya", "Notifikasi"]
 
 
 class Admin(Pengguna):

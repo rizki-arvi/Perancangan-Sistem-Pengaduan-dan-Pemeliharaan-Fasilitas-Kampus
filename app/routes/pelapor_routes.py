@@ -8,6 +8,11 @@ bp = Blueprint("pelapor", __name__, url_prefix="/pelapor")
 def _l():
     return current_app.extensions["layanan_pengaduan"]
 
+@bp.route("/beranda")
+@wajib_peran("Pelapor")
+def beranda():
+    return render_template("pelapor/beranda.html")
+
 @bp.route("/ajukan", methods=["GET", "POST"])
 @wajib_peran("Pelapor")
 def ajukan():
@@ -20,8 +25,8 @@ def ajukan():
         except (ValueError, PermissionError) as e:
             flash(str(e), "galat")
     fasilitas = current_app.extensions["layanan_fasilitas"].daftar_fasilitas(hanya_aktif=True)
-    return render_template("pelapor/ajukan.html", fasilitas=fasilitas, kategori=DAFTAR_KATEGORI)
-
+    return render_template("pelapor/ajukan.html", fasilitas=fasilitas, kategori=DAFTAR_KATEGORI,
+                           isian=request.form)
 
 @bp.route("/pengaduan")
 @wajib_peran("Pelapor")

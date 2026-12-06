@@ -1,31 +1,29 @@
-{% extends "base.html" %}
+{% extends "base_publik.html" %}
+{% block title %}Daftar{% endblock %}
+{% block kelas_topbar %}transparan{% endblock %}
 
-{% block title %}Register - Pengaduan Kampus{% endblock %}
-
-{% block content %}
-<div class="card" style="max-width: 450px; margin: 40px auto;">
-    <h2>Registrasi Pelapor</h2>
-    <p>Silakan isi data berikut untuk membuat akun.</p>
-
-    <form method="POST">
-        <label>Nama Lengkap</label>
-        <input type="text" name="nama"
-               placeholder="Masukkan nama lengkap" required>
-
-        <label>Email</label>
-        <input type="email" name="email"
-               placeholder="Masukkan email" required>
-
-        <label>Password</label>
-        <input type="password" name="password"
-               placeholder="Buat password" required>
-
-        <button type="submit">Daftar</button>
-    </form>
-
-    <p style="margin-top: 20px;">
-        Sudah punya akun?
-        <a href="{{ url_for('auth.login') }}">Login di sini</a>
-    </p>
+{% block isi %}
+<div class="latar-publik">
+    <div class="tengah">
+        <div class="kartu-masuk">
+            <img src="{{ url_for('static', filename='images/logo-unja.png') }}" alt="Logo Universitas Jambi">
+            <h1>Daftar Akun Pelapor</h1>
+            <p class="redup">Untuk mahasiswa, dosen, dan staf kampus</p>
+            <form method="POST">
+                {{ flash() }}
+                <input type="text" name="nama" placeholder="Nama Lengkap" aria-label="Nama lengkap" required autofocus>
+                <input type="email" name="email" placeholder="Email Kampus" aria-label="Email kampus" required>
+                <div class="kolom-sandi">
+                    <input type="password" name="password" id="sandi" placeholder="Kata Sandi" aria-label="Kata sandi" required>
+                    <button type="button" data-lihat-sandi="sandi" aria-label="Tampilkan kata sandi">{{ ikon("mata") }}</button>
+                </div>
+                <button type="submit" class="tombol penuh">Daftar</button>
+            </form>
+            <div class="bawah">
+                <span class="redup">Sudah punya akun? <a class="tautan" href="{{ url_for('auth.login') }}">Masuk</a></span>
+                <a href="{{ url_for('auth.beranda') }}">Kembali ke Beranda</a>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

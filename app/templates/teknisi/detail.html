@@ -1,106 +1,39 @@
 {% extends "base.html" %}
-
-{% block title %}Detail Tugas Teknisi{% endblock %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Tugas #{{ p.id_pengaduan }}{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>Detail Tugas #{{ p.id_pengaduan }}</h2>
-
-    <p><strong>Fasilitas:</strong> {{ p.fasilitas.nama }}</p>
-    <p><strong>Lokasi:</strong> {{ p.fasilitas.lokasi }}</p>
-    <p><strong>Kategori:</strong> {{ p.kategori.nama }}</p>
-    <p><strong>Deskripsi Kerusakan:</strong> {{ p.deskripsi }}</p>
-    <p><strong>Prioritas:</strong> {{ p.prioritas.value }}</p>
-    <p><strong>Status Pengaduan:</strong> {{ p.status.value }}</p>
+<div class="kepala-halaman">
+    <div><h1>Tugas #{{ p.id_pengaduan }}</h1><p class="redup">{{ p.fasilitas.nama }} · {{ p.fasilitas.lokasi }}</p></div>
+    <a href="{{ url_for('teknisi.tugas') }}" class="tombol garis">Kembali</a>
 </div>
-
-{% if p.tugas %}
-<div class="card">
-    <h3>Informasi Tugas</h3>
-
-    <p><strong>Teknisi:</strong> {{ p.tugas.teknisi.nama }}</p>
-    <p><strong>Tanggal Penugasan:</strong>
-        {{ p.tugas.tanggal_penugasan.strftime('%d-%m-%Y %H:%M') }}
-    </p>
-
-    {% if p.tugas.tanggal_mulai %}
-        <p><strong>Mulai Perbaikan:</strong>
-            {{ p.tugas.tanggal_mulai.strftime('%d-%m-%Y %H:%M') }}
-        </p>
-    {% endif %}
-
-    {% if p.tugas.tanggal_selesai %}
-        <p><strong>Selesai Perbaikan:</strong>
-            {{ p.tugas.tanggal_selesai.strftime('%d-%m-%Y %H:%M') }}
-        </p>
-    {% endif %}
-</div>
-
-{% if not p.tugas.sudah_dimulai %}
-<div class="card">
-    <h3>Mulai Perbaikan</h3>
-
-    <form method="POST"
-          action="{{ url_for('teknisi.mulai', id_pengaduan=p.id_pengaduan) }}">
-        <button type="submit">Mulai Perbaikan</button>
-    </form>
-</div>
-{% endif %}
-
-{% if p.tugas.sudah_dimulai and not p.tugas.sudah_selesai %}
-<div class="card">
-    <h3>Tambah Catatan Progres</h3>
-
-    <form method="POST"
-          action="{{ url_for('teknisi.catatan', id_pengaduan=p.id_pengaduan) }}">
-        <label>Catatan Progres</label>
-        <textarea name="isi"
-                  placeholder="Tuliskan perkembangan perbaikan..."
-                  required></textarea>
-        <button type="submit">Simpan Catatan</button>
-    </form>
-
-    <hr>
-
-    <h3>Selesaikan Perbaikan</h3>
-
-    <form method="POST"
-          action="{{ url_for('teknisi.selesai', id_pengaduan=p.id_pengaduan) }}">
-        <label>Catatan Penyelesaian</label>
-        <textarea name="catatan"
-                  placeholder="Jelaskan hasil perbaikan..."
-                  required></textarea>
-        <button type="submit">Selesaikan Tugas</button>
-    </form>
-</div>
-{% endif %}
-
-<div class="card">
-    <h3>Riwayat Catatan Progres</h3>
-
-    {% if p.tugas.catatan_progres %}
-        {% for catatan in p.tugas.catatan_progres %}
-            <p>{{ loop.index }}. {{ catatan }}</p>
-        {% endfor %}
-    {% else %}
-        <p>Belum ada catatan progres.</p>
-    {% endif %}
-
-    {% if p.tugas.catatan_penyelesaian %}
-        <h3>Catatan Penyelesaian</h3>
-        <p>{{ p.tugas.catatan_penyelesaian }}</p>
-    {% endif %}
-</div>
-
-{% else %}
-<div class="card">
-    <p>Belum ada informasi tugas pemeliharaan.</p>
-</div>
-{% endif %}
-
-<div class="card">
-    <a href="{{ url_for('teknisi.tugas') }}" class="btn">
-        Kembali ke Daftar Tugas
-    </a>
+<div class="kisi-2">
+    <div>{% include "_detail_pengaduan.html" %}</div>
+    <div>
+        {% if p.tugas and not p.tugas.sudah_dimulai %}
+        <div class="kartu">
+            <h2>Mulai Perbaikan</h2>
+            <form method="POST" action="{{ url_for('teknisi.mulai', id_pengaduan=p.id_pengaduan) }}">
+                <button type="submit" class="tombol aksen penuh">Mulai Perbaikan</button>
+            </form>
+        </div>
+        {% endif %}
+        {% if p.tugas and p.tugas.sudah_dimulai and not p.tugas.sudah_selesai %}
+        <div class="kartu">
+            <h2>Tambah Catatan Progres</h2>
+            <form method="POST" action="{{ url_for('teknisi.catatan', id_pengaduan=p.id_pengaduan) }}">
+                <textarea name="isi" placeholder="Tuliskan perkembangan perbaikan..." required></textarea>
+                <button type="submit" class="tombol penuh" style="margin-top:10px">Simpan Catatan</button>
+            </form>
+        </div>
+        <div class="kartu">
+            <h2>Selesaikan Perbaikan</h2>
+            <form method="POST" action="{{ url_for('teknisi.selesai', id_pengaduan=p.id_pengaduan) }}">
+                <textarea name="catatan" placeholder="Jelaskan hasil perbaikan (wajib)..." required></textarea>
+                <button type="submit" class="tombol hijau penuh" style="margin-top:10px">Selesaikan Tugas</button>
+            </form>
+        </div>
+        {% endif %}
+        {% include "_riwayat_status.html" %}
+    </div>
 </div>
 {% endblock %}

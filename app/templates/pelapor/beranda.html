@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Layanan Pengaduan Fasilitas Kampus</h1>
+    <ol>
+        <li>Login Akun Mahasiswa/Staf</li>
+        <li>Pilih Fasilitas &amp; Kategori Kerusakan</li>
+        <li>Tulis Deskripsi Kerusakan</li>
+        <li>Pantau Status Perbaikan</li>
+    </ol>
+    <div class="aksi">
+        <a class="tombol besar" href="{{ url_for('pelapor.ajukan') }}">Buat Laporan Sekarang</a>
+        <a class="tombol garis besar" href="{{ url_for('pelapor.daftar') }}">Lihat Status</a>
+    </div>
+</section>
+{% endblock %}

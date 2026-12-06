@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_ikon.html" import ikon, lencana_status %}
+{% block title %}Data Fasilitas{% endblock %}
+{% block content %}
+<div class="kepala-halaman">
+    <div><h1>Data Fasilitas</h1><p class="redup">Fasilitas tidak dihapus agar pengaduan lama tetap utuh; cukup dinonaktifkan.</p></div>
+</div>
+<div class="kisi-2 lebar">
+    <div class="kartu">
+        <h2>Daftar Fasilitas ({{ daftar|length }})</h2>
+        <table>
+            <thead><tr><th>Nama</th><th>Lokasi</th><th>Kondisi</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for f in daftar %}
+                <tr>
+                    <td><strong>{{ f.nama }}</strong></td>
+                    <td>{{ f.lokasi }}</td>
+                    <td>{{ f.kondisi }}</td>
+                    <td><span class="status {{ 'status-aktif' if f.aktif else 'status-nonaktif' }}">{{ 'Aktif' if f.aktif else 'Nonaktif' }}</span></td>
+                    <td class="form-baris">
+                        <a class="tombol garis kecil" href="{{ url_for('admin.ubah_fasilitas', id_fasilitas=f.id_fasilitas) }}">Ubah</a>
+                        {% if f.aktif %}
+                        <form method="POST" data-konfirmasi="Nonaktifkan {{ f.nama }}?"
+                              action="{{ url_for('admin.nonaktifkan_fasilitas', id_fasilitas=f.id_fasilitas) }}">
+                            <button type="submit" class="tombol bahaya kecil">Nonaktifkan</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="kosong">Belum ada fasilitas.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="kartu">
+        <h2>{{ ikon("tambah") }} Tambah Fasilitas</h2>
+        <form method="POST">
+            <label for="nama">Nama Fasilitas</label>
+            <input type="text" name="nama" id="nama" value="{{ isian.get('nama', '') }}" placeholder="mis. Proyektor Ruang 204" required>
+            <label for="lokasi">Lokasi</label>
+            <input type="text" name="lokasi" id="lokasi" value="{{ isian.get('lokasi', '') }}" placeholder="mis. Gedung B Lt. 2" required>
+            <label for="kondisi">Kondisi</label>
+            <select name="kondisi" id="kondisi" required>
+                {% for k in ["Baik", "Kurang baik", "Rusak"] %}<option {{ 'selected' if isian.get('kondisi') == k }}>{{ k }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="tombol aksen penuh" style="margin-top:16px">Simpan Fasilitas</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

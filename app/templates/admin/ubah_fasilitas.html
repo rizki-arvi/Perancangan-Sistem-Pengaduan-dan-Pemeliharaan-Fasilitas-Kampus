@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_ikon.html" import ikon %}
+{% block title %}Ubah Fasilitas{% endblock %}
+{% block content %}
+<div class="kepala-halaman">
+    <div><h1>Ubah Fasilitas</h1><p class="redup">{{ f.nama }}</p></div>
+    <a href="{{ url_for('admin.fasilitas') }}" class="tombol garis">Kembali</a>
+</div>
+<div class="kartu" style="max-width:620px">
+    <form method="POST">
+        <label for="nama">Nama Fasilitas</label>
+        <input type="text" name="nama" id="nama" value="{{ request.form.get('nama', f.nama) }}" required>
+        <label for="lokasi">Lokasi</label>
+        <input type="text" name="lokasi" id="lokasi" value="{{ request.form.get('lokasi', f.lokasi) }}" required>
+        <label for="kondisi">Kondisi</label>
+        <select name="kondisi" id="kondisi" required>
+            {% set kondisi_saat_ini = request.form.get('kondisi', f.kondisi) %}
+            {% for k in ["Baik", "Kurang baik", "Rusak"] %}<option {{ 'selected' if kondisi_saat_ini == k }}>{{ k }}</option>{% endfor %}
+            {% if kondisi_saat_ini not in ["Baik", "Kurang baik", "Rusak"] %}<option selected>{{ kondisi_saat_ini }}</option>{% endif %}
+        </select>
+        <button type="submit" class="tombol aksen" style="margin-top:16px">Simpan Perubahan</button>
+    </form>
+</div>
+{% endblock %}

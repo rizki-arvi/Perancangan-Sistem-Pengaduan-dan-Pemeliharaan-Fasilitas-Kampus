@@ -88,7 +88,7 @@ class TestPengguna(unittest.TestCase):
 
     def test_polimorfisme_peran_dan_menu(self):  # template T03
         harapan = {
-            Pelapor: ("Pelapor", ["Ajukan Pengaduan", "Pengaduan Saya", "Notifikasi"]),
+            Pelapor: ("Pelapor", ["Beranda", "Ajukan Pengaduan", "Pengaduan Saya", "Notifikasi"]),
             Admin: (
                 "Admin",
                 [

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_ikon.html" import ikon %}
+{% block title %}Akun Teknisi{% endblock %}
+{% block content %}
+<div class="kepala-halaman">
+    <div><h1>Akun Teknisi</h1><p class="redup">Hanya Admin yang dapat membuat akun Teknisi; registrasi mandiri khusus Pelapor.</p></div>
+</div>
+<div class="kisi-2 lebar">
+    <div class="kartu">
+        <h2>Daftar Teknisi ({{ daftar|length }})</h2>
+        <table>
+            <thead><tr><th>Nama</th><th>Email</th><th>Tugas Aktif</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for t in daftar %}
+                <tr>
+                    <td><strong>{{ t.nama }}</strong></td>
+                    <td>{{ t.email }}</td>
+                    <td>{{ beban.get(t.id_pengguna, 0) }}</td>
+                    <td><span class="status {{ 'status-aktif' if t.aktif else 'status-nonaktif' }}">{{ 'Aktif' if t.aktif else 'Nonaktif' }}</span></td>
+                    <td>
+                        {% if t.aktif %}
+                        <form method="POST" data-konfirmasi="Nonaktifkan akun {{ t.nama }}?"
+                              action="{{ url_for('admin.nonaktifkan_teknisi', id_pengguna=t.id_pengguna) }}">
+                            <button type="submit" class="tombol bahaya kecil">Nonaktifkan</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="kosong">Belum ada akun Teknisi.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="kartu">
+        <h2>{{ ikon("tambah") }} Buat Akun Teknisi</h2>
+        <form method="POST">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" name="nama" id="nama" value="{{ isian.get('nama', '') }}" required>
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" value="{{ isian.get('email', '') }}" required>
+            <label for="password">Kata Sandi Awal</label>
+            <input type="password" name="password" id="password" required>
+            <button type="submit" class="tombol aksen penuh" style="margin-top:16px">Buat Akun</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

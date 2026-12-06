@@ -1,7 +1,10 @@
+from app.models.galat import AksesDitolak
 from app.models.kategori import Prioritas, ambil_kategori
 from app.models.notifikasi import Notifikasi
 from app.models.pengaduan import Pengaduan, StatusPengaduan
 from app.models.tugas import TugasPemeliharaan
+from app.services.kanal_notifikasi import NotifikasiWeb
+from app.services.kebijakan_akses import KebijakanAkses
 
 _URUTAN_PRIORITAS = {Prioritas.TINGGI: 0, Prioritas.SEDANG: 1, Prioritas.RENDAH: 2}
 
@@ -12,40 +15,30 @@ class LayananPengaduan:
         fasilitas_repositori,
         pengguna_repositori,
         notifikasi_repositori,
+        kanal_notifikasi=None,
     ):
+        """kanal_notifikasi: list objek KanalNotifikasi; bawaan hanya NotifikasiWeb."""
         self._pengaduan_repositori = pengaduan_repositori
         self._fasilitas_repositori = fasilitas_repositori
         self._pengguna_repositori = pengguna_repositori
         self._notifikasi_repositori = notifikasi_repositori
+        self._akses = KebijakanAkses()
+        self._kanal = list(kanal_notifikasi or [NotifikasiWeb(notifikasi_repositori)])
 
     @staticmethod
     def _wajib_admin(oleh):
         if oleh is None or oleh.peran != "Admin":
-            raise PermissionError("Hanya Admin yang dapat melakukan tindakan ini.")
-
-    @staticmethod
-    def _ditugaskan_kepada(pengaduan, teknisi):
-        tugas = pengaduan.tugas
-        return tugas is not None and tugas.teknisi.id_pengguna == teknisi.id_pengguna
+            raise AksesDitolak("Hanya Admin yang dapat melakukan tindakan ini.")
 
     def _wajib_teknisi_penanggung(self, teknisi, pengaduan):
         if teknisi is None or teknisi.peran != "Teknisi":
-            raise PermissionError("Hanya Teknisi yang dapat melakukan tindakan ini.")
-        if not self._ditugaskan_kepada(pengaduan, teknisi):
-            raise PermissionError("Tugas ini tidak ditugaskan kepada Anda.")
+            raise AksesDitolak("Hanya Teknisi yang dapat melakukan tindakan ini.")
+        if not KebijakanAkses.ditugaskan_kepada(pengaduan, teknisi):
+            raise AksesDitolak("Tugas ini tidak ditugaskan kepada Anda.")
         return pengaduan.tugas
 
     def _penyaring(self, pengguna):
-        if pengguna is None:
-            raise PermissionError("Anda harus login terlebih dahulu.")
-        penyaring = {
-            "Admin": lambda p: True,
-            "Pelapor": lambda p: p.pelapor.id_pengguna == pengguna.id_pengguna,
-            "Teknisi": lambda p: self._ditugaskan_kepada(p, pengguna),
-        }
-        if pengguna.peran not in penyaring:
-            raise PermissionError("Peran pengguna tidak dikenal.")
-        return penyaring[pengguna.peran]
+        return self._akses.penyaring(pengguna)
 
     def _ambil_atau_galat(self, id_pengaduan):
         pengaduan = self._pengaduan_repositori.ambil_berdasarkan_id(id_pengaduan)
@@ -55,7 +48,8 @@ class LayananPengaduan:
 
     def _beritahu_pelapor(self, pengaduan, pesan):
         notifikasi = Notifikasi(pengaduan.pelapor, pesan)
-        self._notifikasi_repositori.simpan(notifikasi)
+        for kanal in self._kanal:  # polimorfisme: setiap kanal punya cara kirim sendiri
+            kanal.kirim(notifikasi)
 
     def _ubah_status_dan_beritahu(
         self, pengaduan, status_baru, oleh, pesan, keterangan="", sebelum_simpan=None
@@ -70,7 +64,7 @@ class LayananPengaduan:
 
     def buat_pengaduan(self, pelapor, id_fasilitas, nama_kategori, deskripsi):
         if pelapor is None or pelapor.peran != "Pelapor":
-            raise PermissionError("Hanya Pelapor yang dapat mengajukan pengaduan.")
+            raise AksesDitolak("Hanya Pelapor yang dapat mengajukan pengaduan.")
         fasilitas = self._fasilitas_repositori.ambil_berdasarkan_id(id_fasilitas)
         if fasilitas is None:
             raise ValueError("Fasilitas tidak ditemukan.")
@@ -93,7 +87,7 @@ class LayananPengaduan:
         boleh_dilihat = self._penyaring(pengguna)
         pengaduan = self._ambil_atau_galat(id_pengaduan)
         if not boleh_dilihat(pengaduan):
-            raise PermissionError("Anda tidak berhak mengakses pengaduan ini.")
+            raise AksesDitolak("Anda tidak berhak mengakses pengaduan ini.")
         return pengaduan
 
     def verifikasi(self, admin, id_pengaduan):
@@ -178,7 +172,7 @@ class LayananPengaduan:
 
     def daftar_notifikasi(self, pengguna):
         if pengguna is None:
-            raise PermissionError("Anda harus login terlebih dahulu.")
+            raise AksesDitolak("Anda harus login terlebih dahulu.")
         milik = [
             n
             for n in self._notifikasi_repositori.ambil_semua()

@@ -1,4 +1,7 @@
 from app.models.fasilitas import Fasilitas
+from app.models.galat import AksesDitolak
+
+
 class LayananFasilitas:
     def __init__(self, fasilitas_repositori):
         self._fasilitas_repositori = fasilitas_repositori
@@ -6,13 +9,16 @@ class LayananFasilitas:
     @staticmethod
     def _wajib_admin(oleh):
         if oleh is None or oleh.peran != "Admin":
-            raise PermissionError("Hanya Admin yang dapat mengelola data fasilitas.")
+            raise AksesDitolak("Hanya Admin yang dapat mengelola data fasilitas.")
 
     def _ambil_atau_galat(self, id_fasilitas):
         fasilitas = self._fasilitas_repositori.ambil_berdasarkan_id(id_fasilitas)
         if fasilitas is None:
             raise ValueError("Fasilitas tidak ditemukan.")
         return fasilitas
+
+    def ambil_fasilitas(self, id_fasilitas):
+        return self._ambil_atau_galat(id_fasilitas)
 
     def tambah_fasilitas(self, oleh, nama, lokasi, kondisi):
         self._wajib_admin(oleh)

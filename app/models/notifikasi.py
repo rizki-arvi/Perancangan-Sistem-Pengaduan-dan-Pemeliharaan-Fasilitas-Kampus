@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from app.models.galat import AksesDitolak
+
 
 class Notifikasi:
     def __init__(

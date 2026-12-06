@@ -3,6 +3,7 @@
 from datetime import datetime
 from enum import Enum
 
+from app.models.galat import TransisiStatusTidakValid
 from app.models.kategori import KategoriPengaduan
 
 
@@ -188,10 +189,7 @@ class Pengaduan:
             raise ValueError("Status baru tidak valid.")
 
         if not self._status.dapat_menjadi(status_baru):
-            raise ValueError(
-                f"Perubahan status dari {self._status.value} ke "
-                f"{status_baru.value} tidak valid dan tidak sesuai alur."
-            )
+            raise TransisiStatusTidakValid(self._status, status_baru)
 
         keterangan = (keterangan or "").strip()
 

@@ -1,86 +1,45 @@
 {% extends "base.html" %}
-
-{% block title %}Detail Pengaduan - Admin{% endblock %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Pengaduan #{{ p.id_pengaduan }}{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>Detail Pengaduan #{{ p.id_pengaduan }}</h2>
-
-    <p><strong>Nama Pelapor:</strong> {{ p.pelapor.nama }}</p>
-    <p><strong>Email:</strong> {{ p.pelapor.email }}</p>
-    <p><strong>Fasilitas:</strong> {{ p.fasilitas.nama }}</p>
-    <p><strong>Lokasi:</strong> {{ p.fasilitas.lokasi }}</p>
-    <p><strong>Kategori:</strong> {{ p.kategori.nama }}</p>
-    <p><strong>Deskripsi:</strong> {{ p.deskripsi }}</p>
-    <p><strong>Prioritas:</strong> {{ p.prioritas.value }}</p>
-    <p><strong>Target Penyelesaian:</strong> {{ p.target_hari }} hari</p>
-    <p><strong>Tanggal Lapor:</strong> {{ p.tanggal_lapor.strftime('%d-%m-%Y %H:%M') }}</p>
-    <p><strong>Status:</strong> {{ p.status.value }}</p>
-
-    {% if p.alasan_penolakan %}
-        <p><strong>Alasan Penolakan:</strong> {{ p.alasan_penolakan }}</p>
-    {% endif %}
+{% set tampil_pelapor = True %}
+<div class="kepala-halaman">
+    <div><h1>Pengaduan #{{ p.id_pengaduan }}</h1><p class="redup">{{ p.fasilitas.nama }} · {{ p.fasilitas.lokasi }}</p></div>
+    <a href="{{ url_for('admin.daftar') }}" class="tombol garis">Kembali</a>
 </div>
-
-{% if p.status.value == "Diajukan" %}
-<div class="card">
-    <h3>Verifikasi Pengaduan</h3>
-
-    <form method="POST"
-          action="{{ url_for('admin.verifikasi', id_pengaduan=p.id_pengaduan) }}">
-        <button type="submit">Verifikasi Pengaduan</button>
-    </form>
-
-    <h3>Tolak Pengaduan</h3>
-    <form method="POST" data-konfirmasi="Yakin menolak pengaduan ini?"
-          action="{{ url_for('admin.tolak', id_pengaduan=p.id_pengaduan) }}">
-        <label>Alasan Penolakan</label>
-        <textarea name="alasan"
-                  placeholder="Masukkan alasan penolakan"
-                  required></textarea>
-        <button type="submit">Tolak Pengaduan</button>
-    </form>
-</div>
-{% endif %}
-
-{% if p.status.value == "Diverifikasi" %}
-<div class="card">
-    <h3>Tugaskan Teknisi</h3>
-
-    <form method="POST"
-          action="{{ url_for('admin.tugaskan', id_pengaduan=p.id_pengaduan) }}">
-        <label>Pilih Teknisi</label>
-        <select name="teknisi" required>
-            <option value="">-- Pilih Teknisi --</option>
-            {% for t in teknisi %}
-                <option value="{{ t.id_pengguna }}">{{ t.nama }}</option>
-            {% endfor %}
-        </select>
-
-        <button type="submit">Tugaskan Teknisi</button>
-    </form>
-</div>
-{% endif %}
-
-<div class="card">
-    <h3>Riwayat Pengaduan</h3>
-
-    {% for r in p.riwayat %}
-        <p>
-            <strong>{{ r.status_baru.value }}</strong><br>
-            Waktu: {{ r.waktu.strftime('%d-%m-%Y %H:%M') }}<br>
-            Oleh: {{ r.diubah_oleh.nama }}<br>
-            Keterangan: {{ r.keterangan }}
-        </p>
-        <hr>
-    {% else %}
-        <p>Belum ada riwayat.</p>
-    {% endfor %}
-</div>
-
-<div class="card">
-    <a href="{{ url_for('admin.daftar') }}" class="btn">
-        Kembali ke Daftar Pengaduan
-    </a>
+<div class="kisi-2">
+    <div>
+        {% include "_detail_pengaduan.html" %}
+    </div>
+    <div>
+        {% if p.status.value == "Diajukan" %}
+        <div class="kartu">
+            <h2>Verifikasi Pengaduan</h2>
+            <form method="POST" action="{{ url_for('admin.verifikasi', id_pengaduan=p.id_pengaduan) }}">
+                <button type="submit" class="tombol hijau penuh">Verifikasi Pengaduan</button>
+            </form>
+            <form method="POST" data-konfirmasi="Yakin menolak pengaduan ini?"
+                  action="{{ url_for('admin.tolak', id_pengaduan=p.id_pengaduan) }}" style="margin-top:12px">
+                <label for="alasan">Alasan Penolakan</label>
+                <textarea name="alasan" id="alasan" placeholder="Wajib diisi bila pengaduan ditolak" required></textarea>
+                <button type="submit" class="tombol bahaya penuh" style="margin-top:10px">Tolak Pengaduan</button>
+            </form>
+        </div>
+        {% endif %}
+        {% if p.status.value == "Diverifikasi" %}
+        <div class="kartu">
+            <h2>Tugaskan Teknisi</h2>
+            <form method="POST" action="{{ url_for('admin.tugaskan', id_pengaduan=p.id_pengaduan) }}">
+                <label for="teknisi">Pilih Teknisi (hanya yang aktif)</label>
+                <select name="teknisi" id="teknisi" required>
+                    <option value="">-- Pilih Teknisi --</option>
+                    {% for t in teknisi %}<option value="{{ t.id_pengguna }}">{{ t.nama }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="tombol aksen penuh" style="margin-top:12px">Tugaskan Teknisi</button>
+            </form>
+        </div>
+        {% endif %}
+        {% include "_riwayat_status.html" %}
+    </div>
 </div>
 {% endblock %}

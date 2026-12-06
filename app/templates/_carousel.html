@@ -1,0 +1,29 @@
+{# Banner yang bisa digeser (gaya Bstation). Warna latar di sekitar banner
+   mengikuti warna dominan foto yang sedang tampil (dihitung di static/js/main.js).
+   Pemakaian:  {% call carousel(slide) %} ...isi teks & tombol... {% endcall %} #}
+{% macro carousel(slide) -%}
+<section class="panggung" data-carousel>
+    <div class="cahaya" aria-hidden="true"></div>
+    <div class="banner" tabindex="0" aria-roledescription="carousel" aria-label="Foto fasilitas kampus">
+        {% for s in slide %}
+            <div class="slide {{ 'aktif' if loop.first }}" data-label="{{ s.label }}"
+                 data-src="{{ url_for('static', filename=s.berkas) }}"
+                 style="background-image: url('{{ url_for('static', filename=s.berkas) }}')"
+                 role="group" aria-roledescription="slide" aria-label="{{ loop.index }} dari {{ slide|length }}: {{ s.label }}"></div>
+        {% endfor %}
+        <div class="lapisan-warna" aria-hidden="true"></div>
+        <div class="banner-isi">{{ caller() }}</div>
+        {% if slide|length > 1 %}
+            <button type="button" class="panah kiri" data-geser="-1" aria-label="Foto sebelumnya">&#8249;</button>
+            <button type="button" class="panah kanan" data-geser="1" aria-label="Foto berikutnya">&#8250;</button>
+            <div class="titik-slide" role="tablist">
+                {% for s in slide %}
+                    <button type="button" class="{{ 'aktif' if loop.first }}" data-ke="{{ loop.index0 }}"
+                            aria-label="Tampilkan {{ s.label }}"></button>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if slide %}<span class="label-slide">{{ slide[0].label }}</span>{% endif %}
+    </div>
+</section>
+{%- endmacro %}

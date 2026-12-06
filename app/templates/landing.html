@@ -1,4 +1,5 @@
 {% extends "base_publik.html" %}
+{% from "_carousel.html" import carousel %}
 {% block title %}Beranda{% endblock %}
 {% block kelas_topbar %}transparan{% endblock %}
 
@@ -14,7 +15,7 @@
 {% endblock %}
 
 {% block isi %}
-<section class="hero">
+{% call carousel(slide) %}
     {{ flash() }}
     <h1>Layanan Pengaduan Fasilitas Kampus</h1>
     <ol>
@@ -27,5 +28,5 @@
         <a class="tombol besar" href="{{ url_for('auth.login', next='ajukan') }}">Buat Laporan Sekarang</a>
         <a class="tombol garis besar" href="{{ url_for('auth.login', next='status') }}">Lihat Status</a>
     </div>
-</section>
+{% endcall %}
 {% endblock %}

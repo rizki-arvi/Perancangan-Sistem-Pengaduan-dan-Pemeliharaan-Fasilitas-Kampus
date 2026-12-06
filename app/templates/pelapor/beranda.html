@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% from "_carousel.html" import carousel %}
 {% block title %}Beranda{% endblock %}
 {% block content %}
-<section class="hero">
+{% call carousel(slide) %}
     <h1>Layanan Pengaduan Fasilitas Kampus</h1>
     <ol>
         <li>Login Akun Mahasiswa/Staf</li>
@@ -14,5 +15,5 @@
         <a class="tombol besar" href="{{ url_for('pelapor.ajukan') }}">Buat Laporan Sekarang</a>
         <a class="tombol garis besar" href="{{ url_for('pelapor.daftar') }}">Lihat Status</a>
     </div>
-</section>
+{% endcall %}
 {% endblock %}

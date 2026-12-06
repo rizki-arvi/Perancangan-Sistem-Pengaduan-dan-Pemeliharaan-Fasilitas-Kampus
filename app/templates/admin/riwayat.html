@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_ikon.html" import ikon, lencana_status %}
+{% block title %}Riwayat Pemeliharaan{% endblock %}
+{% block content %}
+<div class="kepala-halaman">
+    <div><h1>Riwayat Pemeliharaan</h1><p class="redup">Seluruh tugas pemeliharaan yang pernah diberikan kepada Teknisi.</p></div>
+</div>
+<div class="kartu">
+    <form method="GET" class="saring">
+        <select name="status" aria-label="Filter status">
+            <option value="">Semua Status</option>
+            {% for s in pilihan %}<option value="{{ s.value }}" {{ 'selected' if dipilih == s.value }}>{{ s.value }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="tombol kecil">Terapkan</button>
+        <a href="{{ url_for('admin.riwayat') }}" class="tombol garis kecil">Reset</a>
+    </form>
+    {% if daftar %}
+    <table>
+        <thead><tr><th>No.</th><th>Fasilitas</th><th>Teknisi</th><th>Ditugaskan</th><th>Mulai</th><th>Selesai</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for p in daftar %}
+            <tr>
+                <td>{{ p.id_pengaduan }}</td>
+                <td><strong>{{ p.fasilitas.nama }}</strong><br><span class="redup kecil">{{ p.kategori.nama }}</span></td>
+                <td>{{ p.tugas.teknisi.nama }}</td>
+                <td>{{ p.tugas.tanggal_penugasan.strftime('%d-%m-%Y') }}</td>
+                <td>{{ p.tugas.tanggal_mulai.strftime('%d-%m-%Y') if p.tugas.tanggal_mulai else '—' }}</td>
+                <td>{{ p.tugas.tanggal_selesai.strftime('%d-%m-%Y') if p.tugas.tanggal_selesai else '—' }}</td>
+                <td>{{ lencana_status(p.status) }}</td>
+                <td><a class="tombol garis kecil" href="{{ url_for('admin.detail', id_pengaduan=p.id_pengaduan) }}">Detail</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p class="kosong">Belum ada tugas pemeliharaan untuk filter ini.</p>{% endif %}
+</div>
+{% endblock %}

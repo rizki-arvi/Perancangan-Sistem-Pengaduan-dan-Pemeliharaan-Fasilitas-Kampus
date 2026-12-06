@@ -5,7 +5,8 @@ from flask import (Blueprint, current_app, flash, redirect, render_template,
 
 bp = Blueprint("auth", __name__)
 
-BERANDA = {"Pelapor": "pelapor.daftar", "Admin": "admin.daftar", "Teknisi": "teknisi.tugas"}
+BERANDA = {"Pelapor": "pelapor.beranda", "Admin": "admin.daftar", "Teknisi": "teknisi.tugas"}
+TUJUAN_LANJUT = {"ajukan": "pelapor.ajukan", "status": "pelapor.daftar"}
 
 def pengguna_saat_ini():
     id_pengguna = session.get("id_pengguna")
@@ -38,7 +39,9 @@ def wajib_peran(*peran):
 @bp.route("/")
 def beranda():
     pengguna = pengguna_saat_ini()
-    return redirect(url_for(BERANDA[pengguna.peran]) if pengguna else url_for("auth.login"))
+    if pengguna:
+        return redirect(url_for(BERANDA[pengguna.peran]))
+    return render_template("landing.html")
 
 @bp.route("/register", methods=["GET", "POST"])
 def register():
@@ -60,6 +63,10 @@ def login():
                 request.form.get("email"), request.form.get("password"))
             session.clear()
             session["id_pengguna"] = pengguna.id_pengguna
+            session.permanent = bool(request.form.get("ingat"))  # Ingat saya: sesi 30 hari
+            tujuan = TUJUAN_LANJUT.get(request.form.get("next"))
+            if tujuan and pengguna.peran == "Pelapor":
+                return redirect(url_for(tujuan))
             return redirect(url_for(BERANDA[pengguna.peran]))
         except (ValueError, PermissionError) as e:
             flash(str(e), "galat")

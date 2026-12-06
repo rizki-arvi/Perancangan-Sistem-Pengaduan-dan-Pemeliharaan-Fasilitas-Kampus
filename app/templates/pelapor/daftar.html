@@ -1,46 +1,30 @@
 {% extends "base.html" %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
 {% block title %}Pengaduan Saya{% endblock %}
-
 {% block content %}
-<div class="card">
-    <h2>Daftar Pengaduan Saya</h2>
-
-    <a href="{{ url_for('pelapor.ajukan') }}" class="btn">
-        + Buat Pengaduan
-    </a>
-
+<div class="kepala-halaman">
+    <div><h1>Pengaduan Saya</h1><p class="redup">Pantau status setiap laporan yang Anda kirim.</p></div>
+    <a href="{{ url_for('pelapor.ajukan') }}" class="tombol aksen">{{ ikon("tambah") }} Buat Laporan</a>
+</div>
+<div class="kartu">
     {% if daftar %}
     <table>
-        <thead>
-            <tr>
-                <th>No.</th>
-                <th>Fasilitas</th>
-                <th>Kategori</th>
-                <th>Tanggal Lapor</th>
-                <th>Status</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
+        <thead><tr><th>No.</th><th>Fasilitas</th><th>Kategori</th><th>Tanggal Lapor</th><th>Status</th><th></th></tr></thead>
         <tbody>
-            {% for p in daftar %}
+        {% for p in daftar %}
             <tr>
                 <td>{{ loop.index }}</td>
-                <td>{{ p.fasilitas.nama }}</td>
+                <td><strong>{{ p.fasilitas.nama }}</strong><br><span class="redup kecil">{{ p.fasilitas.lokasi }}</span></td>
                 <td>{{ p.kategori.nama }}</td>
                 <td>{{ p.tanggal_lapor.strftime('%d-%m-%Y') }}</td>
-                <td>{{ p.status.value }}</td>
-                <td>
-                    <a href="{{ url_for('pelapor.detail', id_pengaduan=p.id_pengaduan) }}">
-                        Detail
-                    </a>
-                </td>
+                <td>{{ lencana_status(p.status) }}</td>
+                <td><a class="tombol garis kecil" href="{{ url_for('pelapor.detail', id_pengaduan=p.id_pengaduan) }}">Detail</a></td>
             </tr>
-            {% endfor %}
+        {% endfor %}
         </tbody>
     </table>
     {% else %}
-        <p>Belum ada pengaduan yang diajukan.</p>
+        <p class="kosong">Belum ada pengaduan. <a class="tautan" href="{{ url_for('pelapor.ajukan') }}">Buat laporan pertama Anda</a>.</p>
     {% endif %}
 </div>
 {% endblock %}

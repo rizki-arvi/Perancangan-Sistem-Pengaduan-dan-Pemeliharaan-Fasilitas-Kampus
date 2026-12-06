@@ -1,0 +1,15 @@
+{% from "_ikon.html" import lencana_status %}
+<div class="kartu">
+    <h2>Riwayat Status</h2>
+    <ul class="linimasa">
+    {% for r in p.riwayat %}
+        <li>
+            {{ lencana_status(r.status_baru) }}
+            <div class="waktu">{{ r.waktu.strftime('%d-%m-%Y %H:%M') }} · oleh {{ r.diubah_oleh.nama }}</div>
+            {% if r.keterangan %}<div>{{ r.keterangan }}</div>{% endif %}
+        </li>
+    {% else %}
+        <li class="redup">Belum ada riwayat status.</li>
+    {% endfor %}
+    </ul>
+</div>

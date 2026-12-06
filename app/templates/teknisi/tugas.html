@@ -1,44 +1,28 @@
 {% extends "base.html" %}
-
-{% block title %}Tugas Teknisi{% endblock %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Tugas Saya{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>Daftar Tugas Pemeliharaan</h2>
-
+<div class="kepala-halaman">
+    <div><h1>Tugas Saya</h1><p class="redup">Daftar tugas pemeliharaan yang ditugaskan kepada Anda.</p></div>
+</div>
+<div class="kartu">
     {% if daftar %}
     <table>
-        <thead>
-            <tr>
-                <th>No.</th>
-                <th>Fasilitas</th>
-                <th>Lokasi</th>
-                <th>Kategori</th>
-                <th>Prioritas</th>
-                <th>Status</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
+        <thead><tr><th>No.</th><th>Fasilitas</th><th>Kategori</th><th>Prioritas</th><th>Target</th><th>Status</th><th></th></tr></thead>
         <tbody>
-            {% for p in daftar %}
+        {% for p in daftar %}
             <tr>
-                <td>{{ loop.index }}</td>
-                <td>{{ p.fasilitas.nama }}</td>
-                <td>{{ p.fasilitas.lokasi }}</td>
+                <td>{{ p.id_pengaduan }}</td>
+                <td><strong>{{ p.fasilitas.nama }}</strong><br><span class="redup kecil">{{ p.fasilitas.lokasi }}</span></td>
                 <td>{{ p.kategori.nama }}</td>
-                <td>{{ p.prioritas.value }}</td>
-                <td>{{ p.status.value }}</td>
-                <td>
-                    <a href="{{ url_for('teknisi.detail', id_pengaduan=p.id_pengaduan) }}">
-                        Lihat Tugas
-                    </a>
-                </td>
+                <td class="{{ kelas_prioritas(p.prioritas) }}">{{ p.prioritas.value }}</td>
+                <td>{{ p.target_hari }} hari</td>
+                <td>{{ lencana_status(p.status) }}</td>
+                <td><a class="tombol garis kecil" href="{{ url_for('teknisi.detail', id_pengaduan=p.id_pengaduan) }}">Lihat Tugas</a></td>
             </tr>
-            {% endfor %}
+        {% endfor %}
         </tbody>
     </table>
-    {% else %}
-        <p>Belum ada tugas pemeliharaan untuk Anda.</p>
-    {% endif %}
+    {% else %}<p class="kosong">Belum ada tugas pemeliharaan untuk Anda.</p>{% endif %}
 </div>
 {% endblock %}

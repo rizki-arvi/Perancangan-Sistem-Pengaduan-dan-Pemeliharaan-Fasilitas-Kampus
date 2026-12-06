@@ -1,56 +1,81 @@
+{% from "_ikon.html" import ikon, lencana_status, flash %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>{% block title %}Sistem Pengaduan Kampus{% endblock %}</title>
+    <title>{% block title %}Lapor Kampus{% endblock %} — Lapor Kampus</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/logo-unja.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-
 </head>
-
 <body>
-
-<header>
-    <h2>Pengaduan Fasilitas Kampus</h2>
-
-    <nav>
-        {% if pengguna %}
-            {% for nama, tujuan in menu %}
-                {% if tujuan %}
-                    <a href="{{ url_for(tujuan) }}">{{ nama }}</a>
-                {% endif %}
-            {% endfor %}
-
-            <a href="{{ url_for('auth.logout') }}">Logout</a>
-        {% else %}
-            <a href="{{ url_for('auth.login') }}">Login</a>
-            <a href="{{ url_for('auth.register') }}">Register</a>
-        {% endif %}
-    </nav>
+<header class="topbar">
+    <button class="tombol-grid" id="tombol-sidebar" type="button" aria-label="Buka/tutup menu">{{ ikon("grid") }}</button>
+    <a class="merek" href="{{ url_for('auth.beranda') }}">
+        <img src="{{ url_for('static', filename='images/logo-unja.png') }}" alt="Logo Universitas Jambi">
+        LAPOR KAMPUS
+    </a>
+    <form class="cari" method="GET" action="{{ url_for('umum.cari') }}" role="search">
+        {{ ikon("cari") }}
+        <input type="search" name="q" value="{{ request.args.get('q', '') if request.endpoint == 'umum.cari' else '' }}"
+               placeholder="Cari laporan atau fasilitas..." aria-label="Cari laporan atau fasilitas">
+    </form>
+    <div class="pengguna-menu">
+        <button class="pengguna-tombol" id="tombol-pengguna" type="button">
+            <span class="avatar">{{ inisial }}</span>
+            <span>{{ nama_pendek }}</span>{{ ikon("bawah") }}
+        </button>
+        <div class="dropdown" id="menu-pengguna">
+            <div class="baris"><strong>{{ pengguna.nama }}</strong></div>
+            <div class="baris redup kecil">{{ pengguna.email }} · {{ pengguna.peran }}</div>
+            <hr style="border: 0; border-top: 1px solid var(--garis); margin: 8px 0;">
+            <a href="{{ url_for('auth.logout') }}">Keluar</a>
+        </div>
+    </div>
 </header>
 
-<main class="container">
-
-    {% with pesan = get_flashed_messages(with_categories=true) %}
-        {% if pesan %}
-            {% for kategori, isi in pesan %}
-                <div class="pesan {{ kategori }}">
-                    {{ isi }}
-                </div>
+<div class="kerangka">
+    <aside class="sidebar">
+        <div class="judul-seksi">Menu Utama</div>
+        <nav class="nav-menu">
+            {% for nama, tujuan, ikon_menu in menu %}
+                <a href="{{ url_for(tujuan) }}" class="{{ 'aktif' if request.endpoint == tujuan }}">
+                    {{ ikon(ikon_menu) }} {{ nama }}
+                    {% if tujuan == 'pelapor.notifikasi' and belum_dibaca %}<span class="lencana">{{ belum_dibaca }}</span>{% endif %}
+                </a>
             {% endfor %}
-        {% endif %}
-    {% endwith %}
+        </nav>
 
-    {% block content %}
-    {% endblock %}
+        <section class="kotak">
+            <h3>{{ ikon("statistik") }} Statistik Laporan</h3>
+            <div class="statistik">
+                <div class="stat-masuk"><strong>{{ statistik.masuk }}</strong>Masuk</div>
+                <div class="stat-selesai"><strong>{{ statistik.selesai }}</strong>Selesai</div>
+                <div class="stat-proses"><strong>{{ statistik.proses }}</strong>Proses</div>
+            </div>
+        </section>
 
-</main>
+        <section class="kotak">
+            <h3>{{ ikon("riwayat") }} {{ judul_riwayat }}</h3>
+            <div class="riwayat-mini">
+                {% for p in terbaru %}
+                    <a href="{{ url_for(rute_detail, id_pengaduan=p.id_pengaduan) }}">
+                        <span class="nama">{{ p.fasilitas.nama }}</span>{{ lencana_status(p.status) }}
+                    </a>
+                {% else %}
+                    <p class="redup kecil">Belum ada laporan.</p>
+                {% endfor %}
+            </div>
+        </section>
 
-<footer>
-    <p>Sistem Informasi Pengaduan dan Pemeliharaan Fasilitas Kampus</p>
-</footer>
+        <a class="tombol-keluar" href="{{ url_for('auth.logout') }}">{{ ikon("keluar") }} Keluar</a>
+    </aside>
 
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <main class="utama">
+        {{ flash() }}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

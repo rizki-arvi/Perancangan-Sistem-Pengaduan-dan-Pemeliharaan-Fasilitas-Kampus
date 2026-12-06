@@ -1,0 +1,40 @@
+{# Bagian detail pengaduan yang dipakai bersama halaman Pelapor, Admin, dan Teknisi. #}
+{% from "_ikon.html" import lencana_status, kelas_prioritas %}
+<div class="kartu">
+    <h2>Informasi Pengaduan</h2>
+    <dl class="info">
+        {% if tampil_pelapor %}
+        <dt>Pelapor</dt><dd>{{ p.pelapor.nama }} <span class="redup kecil">({{ p.pelapor.email }})</span></dd>
+        {% endif %}
+        <dt>Fasilitas</dt><dd>{{ p.fasilitas.nama }}</dd>
+        <dt>Lokasi</dt><dd>{{ p.fasilitas.lokasi }}</dd>
+        <dt>Kategori</dt><dd>{{ p.kategori.nama }}</dd>
+        <dt>Prioritas</dt><dd class="{{ kelas_prioritas(p.prioritas) }}">{{ p.prioritas.value }}</dd>
+        <dt>Target Penyelesaian</dt><dd>{{ p.target_hari }} hari</dd>
+        <dt>Tanggal Lapor</dt><dd>{{ p.tanggal_lapor.strftime('%d-%m-%Y %H:%M') }}</dd>
+        <dt>Status</dt><dd>{{ lencana_status(p.status) }}</dd>
+        <dt>Isi Laporan</dt><dd>{{ p.deskripsi }}</dd>
+        {% if p.alasan_penolakan %}<dt>Alasan Penolakan</dt><dd>{{ p.alasan_penolakan }}</dd>{% endif %}
+    </dl>
+</div>
+
+{% if p.tugas %}
+<div class="kartu">
+    <h2>Informasi Pemeliharaan</h2>
+    <dl class="info">
+        <dt>Teknisi</dt><dd>{{ p.tugas.teknisi.nama }}</dd>
+        <dt>Ditugaskan</dt><dd>{{ p.tugas.tanggal_penugasan.strftime('%d-%m-%Y %H:%M') }}</dd>
+        <dt>Mulai Perbaikan</dt><dd>{{ p.tugas.tanggal_mulai.strftime('%d-%m-%Y %H:%M') if p.tugas.tanggal_mulai else '—' }}</dd>
+        <dt>Selesai</dt><dd>{{ p.tugas.tanggal_selesai.strftime('%d-%m-%Y %H:%M') if p.tugas.tanggal_selesai else '—' }}</dd>
+        {% if p.tugas.catatan_penyelesaian %}<dt>Catatan Penyelesaian</dt><dd>{{ p.tugas.catatan_penyelesaian }}</dd>{% endif %}
+    </dl>
+    {% if p.tugas.catatan_progres %}
+        <h2 style="margin-top:18px">Catatan Progres</h2>
+        <ul class="linimasa">
+        {% for waktu, isi in p.tugas.catatan_progres %}
+            <li><div class="waktu">{{ waktu.strftime('%d-%m-%Y %H:%M') }}</div>{{ isi }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endif %}

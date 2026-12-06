@@ -1,70 +1,13 @@
 {% extends "base.html" %}
-
-{% block title %}Detail Pengaduan{% endblock %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Detail Pengaduan #{{ p.id_pengaduan }}{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>Detail Pengaduan #{{ p.id_pengaduan }}</h2>
-
-    <p><strong>Fasilitas:</strong> {{ p.fasilitas.nama }}</p>
-    <p><strong>Lokasi:</strong> {{ p.fasilitas.lokasi }}</p>
-    <p><strong>Kategori:</strong> {{ p.kategori.nama }}</p>
-    <p><strong>Deskripsi:</strong> {{ p.deskripsi }}</p>
-    <p><strong>Prioritas:</strong> {{ p.prioritas.value }}</p>
-    <p><strong>Target Penyelesaian:</strong> {{ p.target_hari }} hari</p>
-    <p><strong>Tanggal Lapor:</strong> {{ p.tanggal_lapor.strftime('%d-%m-%Y %H:%M') }}</p>
-    <p><strong>Status:</strong> {{ p.status.value }}</p>
-
-    {% if p.alasan_penolakan %}
-        <p><strong>Alasan Penolakan:</strong> {{ p.alasan_penolakan }}</p>
-    {% endif %}
-
-    <h3>Riwayat Status</h3>
-
-    {% if p.riwayat %}
-        {% for r in p.riwayat %}
-            <p>
-                <strong>{{ r.status_baru.value }}</strong>
-                — {{ r.waktu.strftime('%d-%m-%Y %H:%M') }}<br>
-                Oleh: {{ r.diubah_oleh.nama }}<br>
-                {{ r.keterangan }}
-            </p>
-            <hr>
-        {% endfor %}
-    {% else %}
-        <p>Belum ada riwayat status.</p>
-    {% endif %}
-
-    {% if p.tugas %}
-        <h3>Informasi Pemeliharaan</h3>
-        <p><strong>Teknisi:</strong> {{ p.tugas.teknisi.nama }}</p>
-        <p><strong>Status Tugas:</strong>
-            {% if p.tugas.sudah_selesai %}
-                Selesai
-            {% elif p.tugas.sudah_dimulai %}
-                Dalam Perbaikan
-            {% else %}
-                Menunggu Pengerjaan
-            {% endif %}
-        </p>
-
-        {% if p.tugas.catatan_progres %}
-            <h3>Catatan Progres</h3>
-            {% for catatan in p.tugas.catatan_progres %}
-                <p>{{ catatan }}</p>
-            {% endfor %}
-        {% endif %}
-
-        {% if p.tugas.catatan_penyelesaian %}
-            <p>
-                <strong>Catatan Penyelesaian:</strong>
-                {{ p.tugas.catatan_penyelesaian }}
-            </p>
-        {% endif %}
-    {% endif %}
-
-    <a href="{{ url_for('pelapor.daftar') }}" class="btn">
-        Kembali
-    </a>
+<div class="kepala-halaman">
+    <div><h1>Pengaduan #{{ p.id_pengaduan }}</h1><p class="redup">{{ p.fasilitas.nama }} · {{ p.fasilitas.lokasi }}</p></div>
+    <a href="{{ url_for('pelapor.daftar') }}" class="tombol garis">Kembali</a>
+</div>
+<div class="kisi-2">
+    <div>{% include "_detail_pengaduan.html" %}</div>
+    <div>{% include "_riwayat_status.html" %}</div>
 </div>
 {% endblock %}

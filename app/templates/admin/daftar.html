@@ -1,59 +1,37 @@
 {% extends "base.html" %}
-
-{% block title %}Daftar Pengaduan - Admin{% endblock %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
+{% block title %}Daftar Pengaduan{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>Daftar Seluruh Pengaduan</h2>
-
-    <form method="GET">
-        <label>Filter Status</label>
-        <select name="status">
+<div class="kepala-halaman">
+    <div><h1>Daftar Pengaduan</h1><p class="redup">Diurutkan berdasarkan prioritas, lalu tanggal lapor.</p></div>
+</div>
+<div class="kartu">
+    <form method="GET" class="saring">
+        <select name="status" aria-label="Filter status">
             <option value="">Semua Status</option>
-            {% for s in status_semua %}
-                <option value="{{ s.value }}"
-                    {% if dipilih == s.value %}selected{% endif %}>
-                    {{ s.value }}
-                </option>
-            {% endfor %}
+            {% for s in status_semua %}<option value="{{ s.value }}" {{ 'selected' if dipilih == s.value }}>{{ s.value }}</option>{% endfor %}
         </select>
-        <button type="submit">Filter</button>
-        <a href="{{ url_for('admin.daftar') }}" class="btn">Reset</a>
+        <button type="submit" class="tombol kecil">Terapkan</button>
+        <a href="{{ url_for('admin.daftar') }}" class="tombol garis kecil">Reset</a>
     </form>
-
     {% if daftar %}
     <table>
-        <thead>
-            <tr>
-                <th>No.</th>
-                <th>Pelapor</th>
-                <th>Fasilitas</th>
-                <th>Kategori</th>
-                <th>Tanggal</th>
-                <th>Status</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
+        <thead><tr><th>No.</th><th>Pelapor</th><th>Fasilitas</th><th>Kategori</th><th>Prioritas</th><th>Tanggal</th><th>Status</th><th></th></tr></thead>
         <tbody>
-            {% for p in daftar %}
+        {% for p in daftar %}
             <tr>
-                <td>{{ loop.index }}</td>
+                <td>{{ p.id_pengaduan }}</td>
                 <td>{{ p.pelapor.nama }}</td>
-                <td>{{ p.fasilitas.nama }}</td>
+                <td><strong>{{ p.fasilitas.nama }}</strong><br><span class="redup kecil">{{ p.fasilitas.lokasi }}</span></td>
                 <td>{{ p.kategori.nama }}</td>
+                <td class="{{ kelas_prioritas(p.prioritas) }}">{{ p.prioritas.value }}</td>
                 <td>{{ p.tanggal_lapor.strftime('%d-%m-%Y') }}</td>
-                <td>{{ p.status.value }}</td>
-                <td>
-                    <a href="{{ url_for('admin.detail', id_pengaduan=p.id_pengaduan) }}">
-                        Detail
-                    </a>
-                </td>
+                <td>{{ lencana_status(p.status) }}</td>
+                <td><a class="tombol garis kecil" href="{{ url_for('admin.detail', id_pengaduan=p.id_pengaduan) }}">Detail</a></td>
             </tr>
-            {% endfor %}
+        {% endfor %}
         </tbody>
     </table>
-    {% else %}
-        <p>Belum ada pengaduan yang tersedia.</p>
-    {% endif %}
+    {% else %}<p class="kosong">Belum ada pengaduan untuk filter ini.</p>{% endif %}
 </div>
 {% endblock %}

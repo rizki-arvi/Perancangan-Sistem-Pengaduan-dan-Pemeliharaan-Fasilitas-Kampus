@@ -1,33 +1,26 @@
 {% extends "base.html" %}
-
+{% from "_ikon.html" import ikon, lencana_status, kelas_prioritas %}
 {% block title %}Notifikasi{% endblock %}
-
 {% block content %}
-<div class="card">
-    <h2>Notifikasi Saya</h2>
-
-    {% if daftar %}
-        {% for n in daftar %}
-            <div class="card">
-                <p>{{ n.pesan }}</p>
-                <p>
-                    <small>{{ n.waktu.strftime('%d-%m-%Y %H:%M') }}</small>
-                </p>
-
-                {% if n.sudah_dibaca %}
-                    <span>Sudah dibaca</span>
-                {% else %}
-                    <span>Belum dibaca</span>
-
-                    <form method="POST"
-                          action="{{ url_for('pelapor.baca', id_notifikasi=n.id_notifikasi) }}">
-                        <button type="submit">Tandai Sudah Dibaca</button>
-                    </form>
-                {% endif %}
+<div class="kepala-halaman">
+    <div><h1>Notifikasi</h1><p class="redup">Pemberitahuan setiap kali status laporan Anda berubah.</p></div>
+</div>
+<div class="kartu">
+    {% for n in daftar %}
+        <div class="notif {{ 'dibaca' if n.sudah_dibaca }}">
+            <span class="titik"></span>
+            <div class="isi">
+                <div>{{ n.pesan }}</div>
+                <div class="redup kecil">{{ n.waktu.strftime('%d-%m-%Y %H:%M') }} · {{ 'Sudah dibaca' if n.sudah_dibaca else 'Belum dibaca' }}</div>
             </div>
-        {% endfor %}
+            {% if not n.sudah_dibaca %}
+            <form method="POST" action="{{ url_for('pelapor.baca', id_notifikasi=n.id_notifikasi) }}">
+                <button type="submit" class="tombol garis kecil">Tandai dibaca</button>
+            </form>
+            {% endif %}
+        </div>
     {% else %}
-        <p>Belum ada notifikasi.</p>
-    {% endif %}
+        <p class="kosong">Belum ada notifikasi.</p>
+    {% endfor %}
 </div>
 {% endblock %}

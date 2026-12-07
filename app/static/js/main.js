@@ -55,6 +55,8 @@ document.querySelectorAll("[data-carousel]").forEach(function (panggung) {
   var titik = Array.prototype.slice.call(panggung.querySelectorAll("[data-ke]"));
   var label = panggung.querySelector(".label-slide");
   if (!slide.length) return;
+    // Pasang foto dari data-src (tidak ditulis di atribut style agar editor tidak menandai error).
+  slide.forEach(function (s) { s.style.backgroundImage = 'url("' + s.dataset.src + '")'; });
 
   var warna = [];          // cache "r, g, b" per slide
   var aktif = 0;

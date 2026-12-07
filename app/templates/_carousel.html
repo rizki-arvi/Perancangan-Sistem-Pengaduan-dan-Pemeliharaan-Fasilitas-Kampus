@@ -7,9 +7,8 @@
     <div class="banner" tabindex="0" aria-roledescription="carousel" aria-label="Foto fasilitas kampus">
         {% for s in slide %}
             <div class="slide {{ 'aktif' if loop.first }}" data-label="{{ s.label }}"
-                 data-src="{{ url_for('static', filename=s.berkas) }}"
-                 style="background-image: url('{{ url_for('static', filename=s.berkas) }}')"
-                 role="group" aria-roledescription="slide" aria-label="{{ loop.index }} dari {{ slide|length }}: {{ s.label }}"></div>
+                data-src="{{ url_for('static', filename=s.berkas) }}"
+                role="group" aria-roledescription="slide" aria-label="{{ loop.index }} dari {{ slide|length }}: {{ s.label }}"></div>
         {% endfor %}
         <div class="lapisan-warna" aria-hidden="true"></div>
         <div class="banner-isi">{{ caller() }}</div>

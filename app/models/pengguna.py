@@ -12,8 +12,8 @@ _POLA_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _ITERASI = 100_000
 
 
-class Pengguna(ABC):
-   
+class Pengguna(ABC):  # inherits from ABC to make it an abstract base class
+
     def __init__(
         self,
         nama,
@@ -43,7 +43,7 @@ class Pengguna(ABC):
             raise ValueError("Kata sandi tidak boleh kosong.")
 
     @property
-    @abstractmethod
+    @abstractmethod  # abstract method to enforce subclasses to implement this property
     def peran(self):
         """Nama peran: 'Pelapor', 'Admin', atau 'Teknisi'."""
 
@@ -95,7 +95,9 @@ class Pelapor(Pengguna):
     def peran(self):
         return "Pelapor"
 
-    def daftar_menu(self):
+    def daftar_menu(
+        self,
+    ):  # polimorfisme: method ini diimplementasikan berbeda di setiap subclass
         return ["Beranda", "Ajukan Pengaduan", "Pengaduan Saya", "Notifikasi"]
 
 
